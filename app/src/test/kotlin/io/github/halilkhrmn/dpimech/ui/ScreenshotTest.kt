@@ -96,6 +96,20 @@ class ScreenshotTest {
         ProfileEditor(discord.copy(extraDomains = listOf("example.com", "cdn.example.net", "wattpad.com")), emptyList(), {}, {}, {})
     }
 
+    /** Proxy mode (#45): the address card instead of the traffic chart. */
+    @Test @Config(qualifiers = "+tr") fun homeProxy() = shot("home_proxy_tr") {
+        val proxy = discord.copy(name = "Telegram proxy", proxy = true, proxyPort = 1080)
+        HomeScreen(
+            SavedProfiles(listOf(proxy, whole), "2"),
+            EngineState.Running("2", "Telegram proxy", "TLS record split", proxyPort = 1080), {}, {}, {}, {}, {}, PaddingValues(),
+            stats = stats.copy(encryptedDns = false, blockQuic = false),
+        )
+    }
+
+    @Test @Config(qualifiers = "+tr-w411dp-h1100dp-xxhdpi") fun profileEditorProxy() = shot("profile_editor_proxy_tr") {
+        ProfileEditor(discord.copy(name = "Telegram proxy", packs = listOf("telegram"), proxy = true, proxyPort = 1080), emptyList(), {}, {}, {})
+    }
+
     @Test fun widgetConfig() = shot("widget_config") {
         io.github.halilkhrmn.dpimech.widget.WidgetConfig(saved, "2") {}
     }

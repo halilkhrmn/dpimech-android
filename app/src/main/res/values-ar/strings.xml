@@ -293,4 +293,17 @@
     <string name="dns_custom_hint">عنوانه الكامل، مثل https://dns.example.com/dns-query. إذا لم يستجب، يستخدم DPIMech DNS الشبكة نفسها.</string>
     <string name="dns_custom_invalid">أدخل عنوان https:// يتضمن اسم الخادم.</string>
     <string name="settings_doh_custom">يُسأل خادم DoH الخاص بك دائمًا عبر HTTPS؛ وعند الفشل يُستخدم DNS الشبكة نفسها.</string>
+    <string name="profile_connection">الاتصال</string>
+    <string name="profile_connection_vpn">VPN</string>
+    <string name="profile_connection_proxy">وكيل</string>
+    <string name="profile_connection_vpn_hint">تُلتقط التطبيقات المختارة على الهاتف عبر VPN أندرويد، ولا حاجة لضبط شيء فيها.</string>
+    <string name="profile_connection_proxy_hint">دون VPN: يعمل ByeDPI كوكيل SOCKS5 على هذا الهاتف. أدخل عنوانه في التطبيقات التي فيها إعداد وكيل (تيليغرام، فايرفوكس…)؛ ولا تُشمل التطبيقات الأخرى. يعمل بجانب تطبيق VPN آخر. حجب الإعلانات وDNS المشفّر وحجب QUIC تحتاج إلى VPN.</string>
+    <string name="profile_proxy_port">منفذ الوكيل</string>
+    <string name="profile_proxy_port_invalid">رقم من 1024 إلى 65535</string>
+    <string name="profile_proxy_address">العنوان في التطبيقات: SOCKS5، 127.0.0.1، المنفذ %1$d</string>
+    <string name="home_proxy_title">وضع الوكيل</string>
+    <string name="home_proxy_type">وكيل SOCKS5</string>
+    <string name="home_proxy_copy">نسخ العنوان</string>
+    <string name="home_proxy_hint">أدخل هذا في إعدادات الوكيل للتطبيقات التي تحتاج التجاوز (مثلًا تيليغرام: الإعدادات ← البيانات والتخزين ← الوكيل). لا تُشمل التطبيقات التي ليس فيها إعداد وكيل.</string>
+    <string name="scope_proxy">وكيل 127.0.0.1:%1$d</string>
 </resources>

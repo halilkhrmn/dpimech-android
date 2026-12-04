@@ -437,7 +437,8 @@ class MainActivity : AppCompatActivity() {
         ) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-        val ask = VpnPermission.ask(this, "turning on")
+        // A proxy profile opens no VPN: no permission to ask (and no other VPN app stopped).
+        val ask = if (profile.proxy) null else VpnPermission.ask(this, "turning on")
         if (ask == null) {
             app.startBypass(this, profile)
         } else {

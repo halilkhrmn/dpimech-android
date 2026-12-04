@@ -22,4 +22,6 @@
     <string name="engine_auto_progress">البحث عن أفضل استراتيجية: %1$d من %2$d اختبار</string>
     <string name="engine_next_profile">الملف التالي</string>
     <string name="event_dns_fallback">خادم DNS المختار لا يستجيب على هذه الشبكة؛ يستخدم DPIMech بدلًا منه DNS الشبكة نفسها.</string>
+    <string name="engine_error_proxy_port">وضع الوكيل: المنفذ %1$d غير متاح (يستخدمه تطبيق آخر) أو غير مسموح (1024–65535). اختر منفذًا آخر في الملف.</string>
+    <string name="engine_proxy_text">وكيل SOCKS5 على 127.0.0.1:%1$d</string>
 </resources>

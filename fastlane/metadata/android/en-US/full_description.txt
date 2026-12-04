@@ -7,6 +7,7 @@
 <li>Strategy Lab: tests strategies against real sites with confirmation rounds and shows which one works on your provider.</li>
 <li>Automatic strategy: on a new network it finds and remembers what works there.</li>
 <li>Encrypted DNS (DNS over HTTPS) for the bypassed apps, and an optional QUIC block so browsers and YouTube use TCP.</li>
+<li>Proxy mode per profile: ByeDPI as a SOCKS5 proxy on the phone (127.0.0.1) for apps with a proxy setting, without the VPN, so it runs next to another VPN app.</li>
 <li>Ad and tracker blocking per profile (off by default): pick open block lists like in AdAway, add your own, keep an allowlist and see what was blocked. It works by DNS, so a profile can also be an ad blocker only; ads served from the content's own address (YouTube, Instagram) are not blocked.</li>
 <li>Home screen with live traffic, average ping of your sites and DNS counts; the notification shows the same.</li>
 <li>Widgets (one per profile if you like), launcher shortcuts that turn a profile on and open its app, Quick Settings tile.</li>

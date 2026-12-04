@@ -1,0 +1,1 @@
+Yeni: proxy modu. Bir profil, VPN yerine ByeDPI'ı telefonda SOCKS5 proxy olarak (127.0.0.1:1080) çalıştırabilir; Telegram, Firefox gibi proxy ayarı olan uygulamalar için. VPN izni gerekmez, başka bir VPN uygulamasıyla birlikte çalışır. Ana ekran adresi kopyalama düğmesiyle gösterir.

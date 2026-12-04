@@ -48,7 +48,7 @@ class BypassWidget : AppWidgetProvider() {
                         BypassVpnService.stop(context)
                     // Checked only on a tap: the check stops any other VPN app. Without the
                     // permission the widget opens the app next time (render).
-                    target != null && VpnPermission.ask(context, "widget") != null -> render(context)
+                    target != null && !target.proxy && VpnPermission.ask(context, "widget") != null -> render(context)
                     target != null -> {
                         EngineLog.add("widget: turning on \"${target.name}\"")
                         app.profiles.select(target.id)
@@ -60,7 +60,7 @@ class BypassWidget : AppWidgetProvider() {
                 app.profiles.selectNext()
                 val next = app.profiles.saved.value.selected
                 // Switching while on moves the bypass to the new profile.
-                if (next != null && EngineState.flow.value.isActive() && VpnPermission.ask(context, "widget, next profile") == null) {
+                if (next != null && EngineState.flow.value.isActive() && (next.proxy || VpnPermission.ask(context, "widget, next profile") == null)) {
                     app.startBypass(context, next)
                 }
                 render(context)
@@ -120,7 +120,7 @@ class BypassWidget : AppWidgetProvider() {
             )
             // Without a profile or the VPN permission the app has to ask first: open it instead.
             // The last known permission, not a fresh check: checking stops other VPN apps.
-            val canToggle = on || (profile != null && VpnPermission.lastKnown(context))
+            val canToggle = on || (profile != null && (profile.proxy || VpnPermission.lastKnown(context)))
             v.setOnClickPendingIntent(R.id.widget_power, if (canToggle) broadcast(context, ACTION_TOGGLE, widgetId) else openApp)
             // Only a widget that follows the selected profile can switch profiles.
             v.setViewVisibility(R.id.widget_next, if (bound == null) View.VISIBLE else View.GONE)

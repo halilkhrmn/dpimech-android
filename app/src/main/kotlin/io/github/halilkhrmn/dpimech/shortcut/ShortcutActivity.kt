@@ -33,7 +33,7 @@ class ShortcutActivity : ComponentActivity() {
         }
         val profile = app.profiles.saved.value.profiles.find { it.id == intent.getStringExtra(Shortcuts.EXTRA_PROFILE) }
         val open = intent.getStringExtra(Shortcuts.EXTRA_OPEN)
-        if (profile == null || VpnPermission.ask(this, "shortcut") != null) {
+        if (profile == null || (!profile.proxy && VpnPermission.ask(this, "shortcut") != null)) {
             startActivity(
                 Intent(this, MainActivity::class.java)
                     .putExtra(MainActivity.EXTRA_START_PROFILE, profile?.id)

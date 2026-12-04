@@ -22,4 +22,6 @@
     <string name="engine_auto_progress">یافتن بهترین راهبرد: %1$d از %2$d آزمون</string>
     <string name="engine_next_profile">نمایهٔ بعدی</string>
     <string name="event_dns_fallback">سرور DNS انتخاب‌شده در این شبکه پاسخ نمی‌دهد؛ DPIMech به‌جای آن از DNS خود شبکه استفاده می‌کند.</string>
+    <string name="engine_error_proxy_port">حالت پراکسی: درگاه %1$d آزاد نیست (برنامهٔ دیگری از آن استفاده می‌کند) یا مجاز نیست (۱۰۲۴ تا ۶۵۵۳۵). در نمایه درگاه دیگری انتخاب کنید.</string>
+    <string name="engine_proxy_text">پراکسی SOCKS5 در 127.0.0.1:%1$d</string>
 </resources>

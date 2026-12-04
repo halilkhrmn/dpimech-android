@@ -54,8 +54,9 @@
     user's action (#38), the log survives a crash; released 2026-11-26
   - [x] v0.6.1 (versionCode 8): starts on Android 8–10 again, your own DoH server (#40), Gradle
     retries on Maven Central's 429; released 2026-11-27
-  - [ ] v0.6.2 (versionCode 9): "System DNS" keeps away from Cloudflare in the Lab too, no DoH
-    counts with it (#42); prepared 2026-11-28, tag after the merge
+  - [x] v0.6.2 (versionCode 9): "System DNS" keeps away from Cloudflare in the Lab too, no DoH
+    counts with it (#42); released 2026-11-28
+  - [ ] v0.7.0 (versionCode 10): proxy mode per profile (#45); prepared 2026-12-04, tag after the merge
   - [ ] IzzyOnDroid request (decide on the AI policy first, docs/IZZYONDROID.md)
   - [x] F-Droid metadata draft (`docs/fdroid/`), linted, F-Droid-style build checked
   - [x] F-Droid merge request: fdroiddata!50840, pipeline green, reproducible build verified;
@@ -64,6 +65,22 @@
 
 ## Work log
 
+### 2026-12-04 — 0.7.0 prepared
+- Done: versionCode 10, versionName 0.7.0; `changelogs/10.txt` in five languages (≤ 500 bytes); the
+  store descriptions list proxy mode (all under 4000 characters); About store screenshot 0.7.0.
+  The test APK went to #45; the owner chose to release without waiting for its reporter.
+- Next: merge, tag `v0.7.0`.
+
+### 2026-12-04 — Proxy mode (#45)
+- Done (DECISIONS #36): `Profile.proxy` / `proxyPort`; the engine skips the VPN and the packet
+  filter for proxy profiles, checks the port, shows the address in the notification and in
+  `EngineState.Running.proxyPort`; no VPN permission asked for them (button, tile, widget,
+  shortcut, boot). Editor: "Connection: VPN / Proxy" with the port; app list and ad blocking hidden
+  in proxy mode. Home: "Proxy mode" card with the address and a copy button; the profile line says
+  "Proxy 127.0.0.1:1080". Problem reports show `PROXY :port`. Strings in five languages; READMEs.
+- Verified: `ProxyProfileTest`, app compiled, engine lint, `:app:testDebugUnitTest` with two new
+  renders (`home_proxy_tr`, `profile_editor_proxy_tr`), locally. Not checked on a phone.
+- Next: the owner looks at the renders; then the test APK goes to #45.
 ### 2026-12-04 — Donations (USDT TRC20)
 
 - Done: `.github/FUNDING.yml` (Sponsor button → landing page `#support`), "Support" section with
@@ -76,7 +93,8 @@
 - Done: versionCode 9, versionName 0.6.2; `changelogs/9.txt` in five languages (≤ 500 bytes); the
   About store screenshot rendered again (0.6.2). #42 answered (the bug is confirmed there) and
   closed; #43 asked for details and an update.
-- Next: merge, tag `v0.6.2`.
+- Released: #44 merged (0d3cbb2), tag v0.6.2; release workflow run 46179548725 built the signed
+  APKs and `SHA256SUMS`.
 
 ### 2026-11-28 — "System DNS" really keeps away from Cloudflare (#42)
 - Why: a user in Russia picked "System DNS" (Cloudflare does not work there) but saw Cloudflare

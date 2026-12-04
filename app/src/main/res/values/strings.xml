@@ -282,4 +282,17 @@
     <string name="dns_custom_hint">Its full address, e.g. https://dns.example.com/dns-query. If it does not answer, DPIMech uses the network\'s own DNS.</string>
     <string name="dns_custom_invalid">Enter an https:// address with a server name.</string>
     <string name="settings_doh_custom">Your own DoH server is always asked over HTTPS; the network\'s own DNS is the fallback.</string>
+    <string name="profile_connection">Connection</string>
+    <string name="profile_connection_vpn">VPN</string>
+    <string name="profile_connection_proxy">Proxy</string>
+    <string name="profile_connection_vpn_hint">The chosen apps are caught on the phone through Android\'s VPN, nothing to set in them.</string>
+    <string name="profile_connection_proxy_hint">No VPN: ByeDPI runs as a SOCKS5 proxy on this phone. Set its address in the apps that have a proxy setting (Telegram, Firefox…); other apps are not covered. Works next to another VPN app. Ad blocking, encrypted DNS and the QUIC switch need the VPN.</string>
+    <string name="profile_proxy_port">Proxy port</string>
+    <string name="profile_proxy_port_invalid">A number from 1024 to 65535</string>
+    <string name="profile_proxy_address">Address in the apps: SOCKS5, 127.0.0.1, port %1$d</string>
+    <string name="home_proxy_title">Proxy mode</string>
+    <string name="home_proxy_type">SOCKS5 proxy</string>
+    <string name="home_proxy_copy">Copy the address</string>
+    <string name="home_proxy_hint">Set this in the proxy settings of the apps that should get the bypass (e.g. Telegram: Settings → Data and Storage → Proxy). Apps without a proxy setting are not covered.</string>
+    <string name="scope_proxy">Proxy 127.0.0.1:%1$d</string>
 </resources>

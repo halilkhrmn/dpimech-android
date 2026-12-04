@@ -13,6 +13,8 @@ sealed interface EngineState {
         val strategyName: String = "",
         /** The automatic strategy is testing strategies for this network right now. */
         val autoTesting: Boolean = false,
+        /** Proxy mode: ByeDPI listens on 127.0.0.1:[proxyPort] and no VPN is up. */
+        val proxyPort: Int? = null,
     ) : EngineState
 
     /** The last start failed or the engine died; [message] is user-facing. */

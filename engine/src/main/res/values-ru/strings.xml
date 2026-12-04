@@ -22,4 +22,6 @@
     <string name="engine_auto_progress">Поиск лучшей стратегии: %1$d из %2$d тестов</string>
     <string name="engine_next_profile">Следующий профиль</string>
     <string name="event_dns_fallback">Выбранный DNS-сервер не отвечает в этой сети; DPIMech использует DNS самой сети.</string>
+    <string name="engine_error_proxy_port">Режим прокси: порт %1$d занят другим приложением или недопустим (1024–65535). Выберите другой порт в профиле.</string>
+    <string name="engine_proxy_text">SOCKS5-прокси: 127.0.0.1:%1$d</string>
 </resources>

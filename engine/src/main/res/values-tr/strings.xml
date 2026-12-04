@@ -22,4 +22,6 @@
     <string name="engine_auto_progress">En iyi strateji aranıyor: %2$d testten %1$d</string>
     <string name="engine_next_profile">Sonraki profil</string>
     <string name="event_dns_fallback">Seçilen DNS sunucusu bu ağda cevap vermiyor; DPIMech onun yerine ağın kendi DNS\'ini kullanıyor.</string>
+    <string name="engine_error_proxy_port">Proxy modu: %1$d portu boş değil (başka bir uygulama kullanıyor) ya da izin verilmiyor (1024–65535). Profilde başka bir port seçin.</string>
+    <string name="engine_proxy_text">SOCKS5 proxy: 127.0.0.1:%1$d</string>
 </resources>

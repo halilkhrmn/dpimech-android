@@ -1,0 +1,1 @@
+New: proxy mode. A profile can run ByeDPI as a SOCKS5 proxy on the phone (127.0.0.1:1080) instead of the VPN, for apps with a proxy setting such as Telegram or Firefox. It needs no VPN permission and runs next to another VPN app. The home screen shows the address with a copy button.
