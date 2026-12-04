@@ -56,6 +56,7 @@
     retries on Maven Central's 429; released 2026-11-27
   - [x] v0.6.2 (versionCode 9): "System DNS" keeps away from Cloudflare in the Lab too, no DoH
     counts with it (#42); released 2026-11-28
+  - [ ] v0.7.0 (versionCode 10): proxy mode per profile (#45); prepared 2026-12-04, tag after the merge
   - [ ] IzzyOnDroid request (decide on the AI policy first, docs/IZZYONDROID.md)
   - [x] F-Droid metadata draft (`docs/fdroid/`), linted, F-Droid-style build checked
   - [x] F-Droid merge request: fdroiddata!50840, pipeline green, reproducible build verified;
@@ -63,6 +64,12 @@
   - [x] F-Droid: merged by the reviewers, app published (2026-11): https://f-droid.org/packages/io.github.halilkhrmn.dpimech/
 
 ## Work log
+
+### 2026-12-04 — 0.7.0 prepared
+- Done: versionCode 10, versionName 0.7.0; `changelogs/10.txt` in five languages (≤ 500 bytes); the
+  store descriptions list proxy mode (all under 4000 characters); About store screenshot 0.7.0.
+  The test APK went to #45; the owner chose to release without waiting for its reporter.
+- Next: merge, tag `v0.7.0`.
 
 ### 2026-12-04 — Proxy mode (#45)
 - Done (DECISIONS #35): `Profile.proxy` / `proxyPort`; the engine skips the VPN and the packet

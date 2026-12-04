@@ -7,6 +7,7 @@
 <li>Strateji Laboratuvarı: stratejileri gerçek sitelerde doğrulama turlarıyla dener ve sağlayıcında hangisinin çalıştığını gösterir.</li>
 <li>Otomatik strateji: yeni bir ağda çalışanı bulur ve hatırlar.</li>
 <li>Atlatılan uygulamalar için şifreli DNS (DNS over HTTPS) ve tarayıcılarla YouTube'u TCP'ye geçiren isteğe bağlı QUIC engeli.</li>
+<li>Profil başına proxy modu: VPN olmadan, proxy ayarı olan uygulamalar için ByeDPI telefonda SOCKS5 proxy (127.0.0.1) olarak çalışır; başka bir VPN uygulamasıyla birlikte kullanılabilir.</li>
 <li>Profil başına reklam ve izleyici engelleme (varsayılan kapalı): AdAway gibi açık engelleme listeleri seç, kendi listeni ekle, izin listesi tut ve neyin engellendiğini gör. DNS ile çalışır, bu yüzden bir profil yalnızca reklam engelleyici de olabilir; içerikle aynı adresten gelen reklamlar (YouTube, Instagram) engellenmez.</li>
 <li>Ana ekranda canlı trafik, sitelerinin ortalama ping'i ve DNS sayıları; bildirim de aynısını gösterir.</li>
 <li>Widget'lar (istersen her profile bir tane), profili açıp uygulamasını başlatan kısayollar, Hızlı Ayarlar kutucuğu.</li>
