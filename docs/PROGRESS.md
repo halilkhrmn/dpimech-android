@@ -72,7 +72,7 @@
 - Next: merge, tag `v0.7.0`.
 
 ### 2026-12-04 — Proxy mode (#45)
-- Done (DECISIONS #35): `Profile.proxy` / `proxyPort`; the engine skips the VPN and the packet
+- Done (DECISIONS #36): `Profile.proxy` / `proxyPort`; the engine skips the VPN and the packet
   filter for proxy profiles, checks the port, shows the address in the notification and in
   `EngineState.Running.proxyPort`; no VPN permission asked for them (button, tile, widget,
   shortcut, boot). Editor: "Connection: VPN / Proxy" with the port; app list and ad blocking hidden
@@ -81,6 +81,13 @@
 - Verified: `ProxyProfileTest`, app compiled, engine lint, `:app:testDebugUnitTest` with two new
   renders (`home_proxy_tr`, `profile_editor_proxy_tr`), locally. Not checked on a phone.
 - Next: the owner looks at the renders; then the test APK goes to #45.
+### 2026-12-04 — Donations (USDT TRC20)
+
+- Done: `.github/FUNDING.yml` (Sponsor button → landing page `#support`), "Support" section with
+  the USDT (TRC20) address and QR code on the landing page and in all five READMEs
+  (DECISIONS #35). QR image: `site/donate-usdt-trc20.png`.
+- Verified: the QR image decodes back to the address (OpenCV).
+- Open: nothing in the app itself; F-Droid's `Donate`/`Bitcoin`-style fields left out for now.
 
 ### 2026-11-28 — 0.6.2 prepared
 - Done: versionCode 9, versionName 0.6.2; `changelogs/9.txt` in five languages (≤ 500 bytes); the

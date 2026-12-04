@@ -110,6 +110,9 @@
   td { border: 1px solid #a0a0a0; padding: 4px 6px; vertical-align: top; }
   td:first-child { background: #ece9d8; white-space: nowrap; font-weight: bold; }
   hr { border: 0; border-top: 1px solid #808080; }
+  .donate { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; border: 2px outset #eee; background: #f4f4f4; padding: 10px; }
+  .donate img { width: 140px; height: 140px; border: 1px solid #808080; image-rendering: pixelated; }
+  .donate code { display: inline-block; background: #fff; border: 2px inset #eee; padding: 2px 6px; font-size: 12px; word-break: break-all; }
   footer { text-align: center; font-size: 11px; color: #444; padding: 8px 12px 14px; }
   .badge {
     display: inline-block;
@@ -155,6 +158,7 @@
   <a href="#what">What is it?</a>
   <a href="#safe">Is it safe?</a>
   <a href="#credits">Credits</a>
+  <a href="#support">Support</a>
   <a href="https://github.com/halilkhrmn/dpimech-android">Source code</a>
   | <a href="https://github.com/halilkhrmn/dpimech-android/blob/main/README.md"><img src="flags/gb.svg" alt="">English</a>
   <a href="https://github.com/halilkhrmn/dpimech-android/blob/main/README.tr.md"><img src="flags/tr.svg" alt="">Türkçe</a>
@@ -244,6 +248,20 @@
   <li>No accounts, no ads, no analytics, no crash reporters.</li>
   <li>Android allows one VPN at a time, so another VPN or a VPN-based ad blocker cannot run together with it.</li>
 </ul>
+
+<h2 id="support">Support</h2>
+<p>
+  DPIMech is free and stays free. If it helps you and you want to support its development,
+  you can send a donation in USDT.
+</p>
+<div class="donate">
+  <img src="donate-usdt-trc20.png" alt="QR code of the USDT (TRC20) address">
+  <div>
+    <b>USDT &mdash; Tron (TRC20) network only</b><br>
+    <code id="usdt">TPyzVLPQz2wdbX7NmxxQayj8Zap5JKSD8j</code><br>
+    <small>Choose the <b>TRC20</b> network when you send. Coins sent on another network (ERC20, BEP20&hellip;) are lost.</small>
+  </div>
+</div>
 
 <h2 id="credits">Credits</h2>
 <p>

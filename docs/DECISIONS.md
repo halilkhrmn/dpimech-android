@@ -265,7 +265,14 @@ the system DNS, and the network's own DNS stays the fallback. The address is che
 (`https://`, a server name or IPv4 address, optional port; `/dns-query` added when there is no
 path). DPIMech is outside its VPN, so the server's name is looked up by the network's DNS.
 
-## 35. Proxy mode per profile (2026-12-04)
+## 35. Donations by USDT (TRC20) through the landing page (2026-12-04)
+GitHub Sponsors needs a bank account and tax forms; the owner chose a crypto address instead.
+`FUNDING.yml` has only a `custom` link to the landing page's Support section, so the address lives
+in one place on the web (plus the READMEs) and can change without touching the app. The network
+(TRC20) is written next to the address everywhere, because coins sent on another network are lost.
+Nothing about donations is in the app, which keeps the F-Droid listing free of anti-features.
+
+## 36. Proxy mode per profile (2026-12-04)
 Issue #45 asked for ByeByeDPI's proxy mode. A profile's "Connection" is now VPN (as before) or
 Proxy: no VpnService, ciadpi listens on `127.0.0.1:<port>` (1080 by default, 1024–65535) with the
 profile's strategy, and the user sets that SOCKS5 address in the apps that have a proxy setting
