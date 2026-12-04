@@ -281,4 +281,17 @@
     <string name="dns_custom_hint">Tam adresi, ör. https://dns.example.com/dns-query. Cevap vermezse DPIMech ağın kendi DNS\'ini kullanır.</string>
     <string name="dns_custom_invalid">Sunucu adı olan bir https:// adresi girin.</string>
     <string name="settings_doh_custom">Kendi DoH sunucuna her zaman HTTPS ile sorulur; cevap gelmezse ağın kendi DNS\'i kullanılır.</string>
+    <string name="profile_connection">Bağlantı</string>
+    <string name="profile_connection_vpn">VPN</string>
+    <string name="profile_connection_proxy">Proxy</string>
+    <string name="profile_connection_vpn_hint">Seçilen uygulamalar Android\'in VPN özelliğiyle telefonda yakalanır, uygulamalarda bir şey ayarlamanız gerekmez.</string>
+    <string name="profile_connection_proxy_hint">VPN yok: ByeDPI bu telefonda SOCKS5 proxy olarak çalışır. Adresini proxy ayarı olan uygulamalara girin (Telegram, Firefox…); diğer uygulamalar kapsanmaz. Başka bir VPN uygulamasıyla birlikte çalışır. Reklam engelleme, şifreli DNS ve QUIC engeli VPN gerektirir.</string>
+    <string name="profile_proxy_port">Proxy portu</string>
+    <string name="profile_proxy_port_invalid">1024 ile 65535 arasında bir sayı</string>
+    <string name="profile_proxy_address">Uygulamalarda adres: SOCKS5, 127.0.0.1, port %1$d</string>
+    <string name="home_proxy_title">Proxy modu</string>
+    <string name="home_proxy_type">SOCKS5 proxy</string>
+    <string name="home_proxy_copy">Adresi kopyala</string>
+    <string name="home_proxy_hint">Bunu atlatma istediğiniz uygulamaların proxy ayarına girin (ör. Telegram: Ayarlar → Veri ve Depolama → Proxy). Proxy ayarı olmayan uygulamalar kapsanmaz.</string>
+    <string name="scope_proxy">Proxy 127.0.0.1:%1$d</string>
 </resources>

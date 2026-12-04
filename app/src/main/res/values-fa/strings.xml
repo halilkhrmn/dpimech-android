@@ -281,4 +281,17 @@
     <string name="dns_custom_hint">نشانی کامل آن، مثلاً https://dns.example.com/dns-query. اگر پاسخ ندهد، DPIMech از DNS خود شبکه استفاده می‌کند.</string>
     <string name="dns_custom_invalid">یک نشانی https:// با نام سرور وارد کنید.</string>
     <string name="settings_doh_custom">از سرور DoH خودتان همیشه با HTTPS پرسیده می‌شود؛ در صورت خطا DNS خود شبکه استفاده می‌شود.</string>
+    <string name="profile_connection">اتصال</string>
+    <string name="profile_connection_vpn">VPN</string>
+    <string name="profile_connection_proxy">پراکسی</string>
+    <string name="profile_connection_vpn_hint">برنامه‌های انتخاب‌شده با VPN اندروید روی گوشی گرفته می‌شوند و لازم نیست چیزی در آن‌ها تنظیم کنید.</string>
+    <string name="profile_connection_proxy_hint">بدون VPN: ByeDPI روی این گوشی به‌صورت پراکسی SOCKS5 اجرا می‌شود. نشانی آن را در برنامه‌هایی که تنظیم پراکسی دارند وارد کنید (تلگرام، فایرفاکس…)؛ برنامه‌های دیگر پوشش داده نمی‌شوند. کنار برنامهٔ VPN دیگر کار می‌کند. مسدودسازی تبلیغات، DNS رمزگذاری‌شده و مسدودسازی QUIC به VPN نیاز دارند.</string>
+    <string name="profile_proxy_port">درگاه پراکسی</string>
+    <string name="profile_proxy_port_invalid">عددی از ۱۰۲۴ تا ۶۵۵۳۵</string>
+    <string name="profile_proxy_address">نشانی در برنامه‌ها: SOCKS5، 127.0.0.1، درگاه %1$d</string>
+    <string name="home_proxy_title">حالت پراکسی</string>
+    <string name="home_proxy_type">پراکسی SOCKS5</string>
+    <string name="home_proxy_copy">کپی نشانی</string>
+    <string name="home_proxy_hint">این را در تنظیمات پراکسی برنامه‌هایی که باید دور بزنند وارد کنید (مثلاً تلگرام: تنظیمات ← داده و فضای ذخیره‌سازی ← پراکسی). برنامه‌های بدون تنظیم پراکسی پوشش داده نمی‌شوند.</string>
+    <string name="scope_proxy">پراکسی 127.0.0.1:%1$d</string>
 </resources>

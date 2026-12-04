@@ -53,6 +53,8 @@ Android 8.0 ve üstü.
 - **Ağa göre otomatik strateji:** yeni bir Wi-Fi'da ya da mobil operatörde çalışanı bulur ve hatırlar.
 - Atlatılan uygulamalar için **şifreli DNS (DoH)** (listeden bir sunucu ya da kendi sunucun). İsteğe bağlı **QUIC engeli**, tarayıcıları ve
   YouTube'u atlatmanın çalıştığı TCP'ye geçirir.
+- Profil başına **proxy modu**: VPN yerine ByeDPI telefonda SOCKS5 proxy olarak çalışır
+  (`127.0.0.1:1080`); proxy ayarı olan uygulamalar (Telegram, Firefox…) içindir. Başka bir VPN'le birlikte çalışır.
 - Profil başına **reklam ve izleyici engelleme** (varsayılan kapalı): AdAway gibi seçtiğiniz
   engelleme listeleri, adresiyle eklediğiniz kendi listeleriniz, izin listesi ve son engellenen
   adresler. DNS ile çalışır, bu yüzden bir profil atlatma olmadan yalnızca reklam engelleyici de

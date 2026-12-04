@@ -167,9 +167,10 @@ class BypassVpnService : VpnService() {
         EngineState.set(EngineState.Starting(p.id))
         CrashRecorder.starting(true)
         try {
-            val apps = VpnApps.plan(p, packageName, installedPackages()).getOrThrow()
+            // Proxy mode (#45): no VPN, so no app list, ad blocking or packet filter.
+            val apps = if (p.proxy) null else VpnApps.plan(p, packageName, installedPackages()).getOrThrow()
             AdblockLog.reset()
-            blocker = if (p.adblock) {
+            blocker = if (p.adblock && !p.proxy) {
                 AdblockStore.init(filesDir)
                 AdblockStore.blocker(p.blockLists, p.adAllow).also { EngineLog.add("ad blocking: ${it.size} names") }
             } else {
@@ -183,7 +184,7 @@ class BypassVpnService : VpnService() {
             } else {
                 File(lists, "profile-${p.id.filter { it.isLetterOrDigit() }}.txt").apply { writeText(Hostlist.body(domains)) }
             }
-            val port = Ciadpi.freePort()
+            val port = if (p.proxy) checkProxyPort(p.proxyPort) else Ciadpi.freePort()
             val entry = p.strategyFor(NetworkIdentity.flow.value?.networkKey)
             val args = buildArgs(p, entry, port, hostlist).getOrThrow()
             engine = Ciadpi.start(this, args, port, p.name)
@@ -194,13 +195,17 @@ class BypassVpnService : VpnService() {
 
             vpnApps = apps
             tunnelProfileName = p.name
-            openTunnel(port)
+            if (p.proxy) {
+                EngineLog.add("proxy mode: SOCKS5 on 127.0.0.1:$port, no VPN")
+            } else {
+                openTunnel(port)
+            }
 
             profile = p
             startWatchdog(port)
             watchNetwork()
             startStats(p)
-            EngineState.set(EngineState.Running(p.id, p.name, entry.name))
+            EngineState.set(EngineState.Running(p.id, p.name, entry.name, proxyPort = port.takeIf { p.proxy }))
             EngineLog.add("started profile ${p.name} on port $port")
         } catch (e: Throwable) {
             // Throwable, not Exception: an Error here (a missing class on an old Android) used to
@@ -313,9 +318,17 @@ class BypassVpnService : VpnService() {
         }.getOrNull()
     }
 
+    /** The port of a proxy profile, or an error the user can act on when another app has it. */
+    private fun checkProxyPort(port: Int): Int {
+        require(port in Profile.PROXY_PORTS) { getString(R.string.engine_error_proxy_port, port) }
+        runCatching { java.net.ServerSocket(port, 1, InetAddress.getByName("127.0.0.1")).close() }
+            .onFailure { error(getString(R.string.engine_error_proxy_port, port)) }
+        return port
+    }
+
     /** The network gained or lost IPv6: rebuild the TUN to match. Must run on [worker]. */
     private fun reopenTunnelFor(ipv6: Boolean) {
-        if (stopping || engine == null || tunnelIpv6 == ipv6) return
+        if (stopping || engine == null || tunnelIpv6 == ipv6 || tun == null) return
         runCatching { if (TProxy.TProxyIsRunning()) TProxy.TProxyStopService() }
         val old = tun
         val oldFilter = filter
@@ -497,8 +510,9 @@ class BypassVpnService : VpnService() {
             // With "System DNS" nothing goes over HTTPS: no DoH counts on home and in the notification.
             TrafficStats(
                 since = System.currentTimeMillis(),
-                encryptedDns = encryptDns && dns != AppSettings.SYSTEM_DNS,
-                blockQuic = blockQuic,
+                // Proxy mode has no packet filter: no DoH, QUIC blocking or ad blocking.
+                encryptedDns = !p.proxy && encryptDns && dns != AppSettings.SYSTEM_DNS,
+                blockQuic = !p.proxy && blockQuic,
                 adblock = blocker != null,
             ),
         )
@@ -612,8 +626,15 @@ class BypassVpnService : VpnService() {
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_engine)
             .setContentTitle(getString(R.string.engine_running_title, p.name))
-            .setContentText(stats?.let(::statsLine) ?: getString(R.string.engine_running_text))
-            .apply { stats?.let { setStyle(NotificationCompat.BigTextStyle().bigText(statsText(it))) } }
+            .apply {
+                if (p.proxy) {
+                    // No VPN, so no traffic counts: the address to set in the apps.
+                    setContentText(getString(R.string.engine_proxy_text, p.proxyPort))
+                } else {
+                    setContentText(stats?.let(::statsLine) ?: getString(R.string.engine_running_text))
+                    stats?.let { setStyle(NotificationCompat.BigTextStyle().bigText(statsText(it))) }
+                }
+            }
             .setOnlyAlertOnce(true)
             .setShowWhen(stats != null)
             .apply { stats?.since?.takeIf { it > 0 }?.let { setWhen(it).setUsesChronometer(true) } }

@@ -54,7 +54,8 @@ data class ProblemReport(val summary: String, val log: List<String>) {
                 for (p in profiles.profiles) {
                     val mark = if (p.id == profiles.selected?.id) "*" else "-"
                     appendLine(
-                        "  $mark ${p.name} · ${p.appMode} (${p.apps.size} apps) · sites ${(p.packs + p.extraDomains).joinToString(",")}" +
+                        "  $mark ${p.name} · ${if (p.proxy) "PROXY :${p.proxyPort}" else "${p.appMode} (${p.apps.size} apps)"}" +
+                            " · sites ${(p.packs + p.extraDomains).joinToString(",")}" +
                             " · filter ${if (p.domainFilter) "on" else "off"}",
                     )
                     appendLine("    strategy: ${p.strategy.name}: ${p.strategy.args}")

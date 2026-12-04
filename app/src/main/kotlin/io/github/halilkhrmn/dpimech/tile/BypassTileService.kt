@@ -40,7 +40,7 @@ class BypassTileService : TileService() {
             return
         }
         val profile = (application as DpimechApp).profiles.saved.value.selected
-        if (profile == null || VpnPermission.ask(this, "tile") != null) {
+        if (profile == null || (!profile.proxy && VpnPermission.ask(this, "tile") != null)) {
             // No profile yet, or the VPN permission must be granted in the app first.
             openApp()
             return

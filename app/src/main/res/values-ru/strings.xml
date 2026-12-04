@@ -287,4 +287,17 @@
     <string name="dns_custom_hint">Полный адрес, например https://dns.example.com/dns-query. Если он не отвечает, DPIMech использует DNS сети.</string>
     <string name="dns_custom_invalid">Введите адрес https:// с именем сервера.</string>
     <string name="settings_doh_custom">Свой DoH-сервер всегда опрашивается по HTTPS; при сбое используется DNS сети.</string>
+    <string name="profile_connection">Подключение</string>
+    <string name="profile_connection_vpn">VPN</string>
+    <string name="profile_connection_proxy">Прокси</string>
+    <string name="profile_connection_vpn_hint">Выбранные приложения перехватываются на телефоне через VPN Android, в них ничего настраивать не нужно.</string>
+    <string name="profile_connection_proxy_hint">Без VPN: ByeDPI работает как SOCKS5-прокси на этом телефоне. Укажите его адрес в приложениях с настройкой прокси (Telegram, Firefox…); другие приложения не охватываются. Работает вместе с другим VPN. Блокировке рекламы, шифрованному DNS и блокировке QUIC нужен VPN.</string>
+    <string name="profile_proxy_port">Порт прокси</string>
+    <string name="profile_proxy_port_invalid">Число от 1024 до 65535</string>
+    <string name="profile_proxy_address">Адрес в приложениях: SOCKS5, 127.0.0.1, порт %1$d</string>
+    <string name="home_proxy_title">Режим прокси</string>
+    <string name="home_proxy_type">SOCKS5-прокси</string>
+    <string name="home_proxy_copy">Скопировать адрес</string>
+    <string name="home_proxy_hint">Укажите это в настройках прокси приложений, которым нужен обход (например, Telegram: Настройки → Данные и память → Прокси). Приложения без настройки прокси не охватываются.</string>
+    <string name="scope_proxy">Прокси 127.0.0.1:%1$d</string>
 </resources>

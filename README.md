@@ -55,6 +55,8 @@ Android 8.0 or newer.
   remembers it.
 - **Encrypted DNS (DoH)** for the bypassed apps (a server from the list or your own), and an optional **QUIC block** so browsers and
   YouTube use TCP, where the bypass works.
+- **Proxy mode** per profile: instead of the VPN, ByeDPI runs as a SOCKS5 proxy on the phone
+  (`127.0.0.1:1080`) for apps with a proxy setting (Telegram, Firefox…). It runs next to another VPN.
 - **Ad and tracker blocking** per profile (off by default): AdAway-style block lists you pick,
   your own lists by address, an allowlist, and the names blocked recently. It works by DNS, so a
   profile can also be an ad blocker only, without the bypass. Ads served from the content's own

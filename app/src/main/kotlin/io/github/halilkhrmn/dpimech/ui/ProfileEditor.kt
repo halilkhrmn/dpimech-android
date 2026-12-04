@@ -87,15 +87,22 @@ fun ProfileEditor(
     var blockLists by rememberSaveable { mutableStateOf(initial?.blockLists ?: listOf(BlockList.DEFAULT)) }
     var adAllow by rememberSaveable { mutableStateOf(initial?.adAllow.orEmpty()) }
     var allowInput by rememberSaveable { mutableStateOf("") }
+    var proxy by rememberSaveable { mutableStateOf(initial?.proxy ?: false) }
+    var portText by rememberSaveable { mutableStateOf((initial?.proxyPort ?: Profile.DEFAULT_PROXY_PORT).toString()) }
     var pickStrategy by remember { mutableStateOf(false) }
     var pickApps by remember { mutableStateOf(false) }
 
     // Same check as at launch, so a bad custom strategy is caught while editing.
     val argsError = ArgPolicy.check(splitArgs(strategyArgs.replace("{sni}", "x").replace("{hostlist}", "/l/h")), listOf(File("/l")))
         .exceptionOrNull()?.message
-    val canSave = name.isNotBlank() && (bypass || adblock) &&
-        (!bypass || (strategyArgs.isNotBlank() && argsError == null)) &&
-        (mode == AppMode.ALL_EXCEPT || apps.isNotEmpty())
+    val port = portText.toIntOrNull()?.takeIf { it in Profile.PROXY_PORTS }
+    // A proxy profile always bypasses and has no app list (it opens no VPN).
+    val canSave = name.isNotBlank() && if (proxy) {
+        port != null && strategyArgs.isNotBlank() && argsError == null
+    } else {
+        (bypass || adblock) && (!bypass || (strategyArgs.isNotBlank() && argsError == null)) &&
+            (mode == AppMode.ALL_EXCEPT || apps.isNotEmpty())
+    }
 
     Scaffold(
         topBar = {
@@ -124,11 +131,42 @@ fun ProfileEditor(
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
 
-            SwitchRow(stringResource(R.string.profile_bypass), stringResource(R.string.profile_bypass_hint), bypass) { bypass = it }
-            if (!bypass && !adblock) {
-                Text(stringResource(R.string.profile_needs_something), color = MaterialTheme.colorScheme.error)
+            Section(stringResource(R.string.profile_connection))
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                listOf(false, true).forEachIndexed { i, p ->
+                    SegmentedButton(selected = proxy == p, onClick = { proxy = p }, shape = SegmentedButtonDefaults.itemShape(i, 2)) {
+                        Text(stringResource(if (p) R.string.profile_connection_proxy else R.string.profile_connection_vpn))
+                    }
+                }
             }
-            if (bypass) {
+            Text(
+                stringResource(if (proxy) R.string.profile_connection_proxy_hint else R.string.profile_connection_vpn_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (proxy) {
+                OutlinedTextField(
+                    value = portText,
+                    onValueChange = { t -> portText = t.filter(Char::isDigit).take(5) },
+                    label = { Text(stringResource(R.string.profile_proxy_port)) },
+                    isError = port == null,
+                    supportingText = {
+                        Text(
+                            if (port == null) stringResource(R.string.profile_proxy_port_invalid)
+                            else stringResource(R.string.profile_proxy_address, port),
+                        )
+                    },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                SwitchRow(stringResource(R.string.profile_bypass), stringResource(R.string.profile_bypass_hint), bypass) { bypass = it }
+                if (!bypass && !adblock) {
+                    Text(stringResource(R.string.profile_needs_something), color = MaterialTheme.colorScheme.error)
+                }
+            }
+            if (bypass || proxy) {
             Section(stringResource(R.string.profile_sites))
             val language = LocalConfiguration.current.locales[0].language
             SitePicker(packs, onChange = { now ->
@@ -174,6 +212,7 @@ fun ProfileEditor(
             )
             }
 
+            if (!proxy) {
             Section(stringResource(R.string.profile_adblock_section))
             SwitchRow(stringResource(R.string.profile_adblock), stringResource(R.string.profile_adblock_hint), adblock) { adblock = it }
             if (adblock) {
@@ -214,6 +253,7 @@ fun ProfileEditor(
             if (mode == AppMode.ONLY_SELECTED && apps.isEmpty()) {
                 Text(stringResource(R.string.profile_apps_needed), color = MaterialTheme.colorScheme.error)
             }
+            }
 
             if (initial != null && Shortcuts.canPin(context)) {
                 OutlinedButton(onClick = { Shortcuts.pin(context, initial) }, modifier = Modifier.fillMaxWidth()) {
@@ -233,8 +273,10 @@ fun ProfileEditor(
                             appMode = mode,
                             apps = apps,
                             domainFilter = domainFilter,
-                            bypass = bypass,
+                            bypass = bypass || proxy,
                             adblock = adblock,
+                            proxy = proxy,
+                            proxyPort = port ?: Profile.DEFAULT_PROXY_PORT,
                             blockLists = blockLists,
                             adAllow = (adAllow + Hostlist.parseInput(allowInput)).distinct(),
                         ),

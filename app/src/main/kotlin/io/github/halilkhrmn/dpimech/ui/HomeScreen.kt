@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Edit
@@ -146,7 +147,10 @@ fun HomeScreen(
                     providerLookup = providerLookup,
                 )
             }
-            if (engine is EngineState.Running) item { TrafficCard(stats, onPing, onBlocked) }
+            if (engine is EngineState.Running) {
+                val proxyPort = engine.proxyPort
+                item { if (proxyPort != null) ProxyCard(proxyPort, stats, onPing) else TrafficCard(stats, onPing, onBlocked) }
+            }
             item { ProfilesCard(saved, onSelect, onEdit, onNew) }
             item {
                 Text(
@@ -535,6 +539,39 @@ private fun PingRow(stats: TrafficStats, onPing: () -> Unit) {
     }
 }
 
+/**
+ * Proxy mode (#45): no VPN, so no traffic chart; the address to set in the apps' proxy settings,
+ * with a copy button, and the ping of the profile's sites through it.
+ */
+@Composable
+private fun ProxyCard(port: Int, stats: TrafficStats, onPing: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val address = "127.0.0.1:$port"
+    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp)) {
+            PingRow(stats, onPing)
+            HorizontalDivider(Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            Text(stringResource(R.string.home_proxy_title), style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.home_proxy_type), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(address, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                }
+                IconButton(onClick = {
+                    context.getSystemService(android.content.ClipboardManager::class.java)
+                        ?.setPrimaryClip(android.content.ClipData.newPlainText("SOCKS5", address))
+                }) { Icon(Icons.Default.ContentCopy, stringResource(R.string.home_proxy_copy)) }
+            }
+            Text(
+                stringResource(R.string.home_proxy_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+    }
+}
+
 /** Ad blocking: how many names were answered empty; opens the recent ones. */
 @Composable
 private fun BlockedRow(count: Long, onClick: () -> Unit) {
@@ -609,10 +646,13 @@ private val OnGreen = Color(0xFF1E8E3E)
 @Composable
 fun DomainPack.label(): String = displayName(LocalConfiguration.current.locales[0].language)
 
-/** "All apps · 4 sites" or "2 apps · 1 site". */
+/** "All apps · 4 sites", "2 apps · 1 site" or "Proxy 127.0.0.1:1080 · 1 site". */
 @Composable
 fun profileScope(p: Profile): String {
-    val apps = if (p.appMode == AppMode.ALL_EXCEPT) {
+    val apps = if (p.proxy) {
+        // No app list in proxy mode: the address the apps are set to.
+        stringResource(R.string.scope_proxy, p.proxyPort)
+    } else if (p.appMode == AppMode.ALL_EXCEPT) {
         if (p.apps.isEmpty()) stringResource(R.string.scope_all_apps) else stringResource(R.string.scope_all_apps_except, p.apps.size)
     } else {
         stringResource(R.string.scope_apps, p.apps.size)

@@ -36,6 +36,13 @@ data class Profile(
     val blockLists: List<String> = listOf(BlockList.DEFAULT),
     /** Names never blocked in this profile (with their subdomains). */
     val adAllow: List<String> = emptyList(),
+    /**
+     * Proxy mode (issue #45): no VPN; ByeDPI runs as a SOCKS5 proxy on `127.0.0.1:[proxyPort]` and
+     * the user sets it in the apps that have a proxy setting. Works next to another VPN app. The
+     * app list, ad blocking, DoH and the QUIC switch do not apply (they need the VPN).
+     */
+    val proxy: Boolean = false,
+    val proxyPort: Int = DEFAULT_PROXY_PORT,
 ) {
     /** Nothing to do: neither the bypass nor blocking. */
     val idle get() = !bypass && !adblock
@@ -70,6 +77,11 @@ data class Profile(
             .distinct()
 
     companion object {
+        const val DEFAULT_PROXY_PORT = 1080
+
+        /** Ports a proxy profile may listen on: not the privileged ones. */
+        val PROXY_PORTS = 1024..65535
+
         /** A new profile for [pack], with the pack's apps that are installed. */
         fun fromPack(id: String, pack: DomainPack, strategy: StrategyEntry, installed: Set<String>) = Profile(
             id = id,

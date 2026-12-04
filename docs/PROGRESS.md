@@ -64,6 +64,17 @@
 
 ## Work log
 
+### 2026-12-04 — Proxy mode (#45)
+- Done (DECISIONS #35): `Profile.proxy` / `proxyPort`; the engine skips the VPN and the packet
+  filter for proxy profiles, checks the port, shows the address in the notification and in
+  `EngineState.Running.proxyPort`; no VPN permission asked for them (button, tile, widget,
+  shortcut, boot). Editor: "Connection: VPN / Proxy" with the port; app list and ad blocking hidden
+  in proxy mode. Home: "Proxy mode" card with the address and a copy button; the profile line says
+  "Proxy 127.0.0.1:1080". Problem reports show `PROXY :port`. Strings in five languages; READMEs.
+- Verified: `ProxyProfileTest`, app compiled, engine lint, `:app:testDebugUnitTest` with two new
+  renders (`home_proxy_tr`, `profile_editor_proxy_tr`), locally. Not checked on a phone.
+- Next: the owner looks at the renders; then the test APK goes to #45.
+
 ### 2026-11-28 — 0.6.2 prepared
 - Done: versionCode 9, versionName 0.6.2; `changelogs/9.txt` in five languages (≤ 500 bytes); the
   About store screenshot rendered again (0.6.2). #42 answered (the bug is confirmed there) and

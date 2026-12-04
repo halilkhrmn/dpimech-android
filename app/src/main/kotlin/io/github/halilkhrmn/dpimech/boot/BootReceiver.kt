@@ -19,7 +19,7 @@ class BootReceiver : BroadcastReceiver() {
         if (!app.settings.settings.value.startOnBoot) return
         val profile = app.profiles.saved.value.selected ?: return
         // Without the VPN permission only the app itself can ask for it.
-        if (VpnPermission.ask(context, "start on boot") != null) {
+        if (!profile.proxy && VpnPermission.ask(context, "start on boot") != null) {
             EngineLog.add("boot: VPN permission missing, not starting")
             return
         }

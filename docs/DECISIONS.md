@@ -264,3 +264,15 @@ HTTPS (the DoH switch is fixed on), the apps get the tunnel's own DNS address (`
 the system DNS, and the network's own DNS stays the fallback. The address is checked as typed
 (`https://`, a server name or IPv4 address, optional port; `/dns-query` added when there is no
 path). DPIMech is outside its VPN, so the server's name is looked up by the network's DNS.
+
+## 35. Proxy mode per profile (2026-12-04)
+Issue #45 asked for ByeByeDPI's proxy mode. A profile's "Connection" is now VPN (as before) or
+Proxy: no VpnService, ciadpi listens on `127.0.0.1:<port>` (1080 by default, 1024–65535) with the
+profile's strategy, and the user sets that SOCKS5 address in the apps that have a proxy setting
+(Telegram, Firefox…). Why: it runs next to another VPN app (Android allows one; see #38) and needs
+no VPN permission. What it cannot do, said in the editor: apps without a proxy setting are not
+covered, and ad blocking, DoH and the QUIC switch need the VPN (hidden for proxy profiles). Only
+127.0.0.1 is used, so other devices cannot reach it; any app on the phone can, like ByeByeDPI's.
+The home screen shows the address with a copy button instead of the traffic chart; the port is
+checked before start ("not free" says another app has it). Ping, the watchdog, the automatic
+strategy and per-network memory work as in VPN mode.

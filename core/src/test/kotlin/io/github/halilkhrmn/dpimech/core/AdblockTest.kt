@@ -148,3 +148,15 @@ class AdblockTest {
         assertTrue(p.copy(bypass = false).idle)
     }
 }
+
+class ProxyProfileTest {
+    @Test
+    fun oldProfilesReadAsVpnProfiles() {
+        val json = """{"id":"p","name":"Discord","strategy":{"name":"s","args":"-s1"}}"""
+        val p = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString(Profile.serializer(), json)
+        assertFalse(p.proxy)
+        assertEquals(Profile.DEFAULT_PROXY_PORT, p.proxyPort)
+        assertTrue(1080 in Profile.PROXY_PORTS)
+        assertFalse(80 in Profile.PROXY_PORTS)
+    }
+}
