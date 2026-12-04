@@ -264,3 +264,10 @@ HTTPS (the DoH switch is fixed on), the apps get the tunnel's own DNS address (`
 the system DNS, and the network's own DNS stays the fallback. The address is checked as typed
 (`https://`, a server name or IPv4 address, optional port; `/dns-query` added when there is no
 path). DPIMech is outside its VPN, so the server's name is looked up by the network's DNS.
+
+## 35. Donations by USDT (TRC20) through the landing page (2026-12-04)
+GitHub Sponsors needs a bank account and tax forms; the owner chose a crypto address instead.
+`FUNDING.yml` has only a `custom` link to the landing page's Support section, so the address lives
+in one place on the web (plus the READMEs) and can change without touching the app. The network
+(TRC20) is written next to the address everywhere, because coins sent on another network are lost.
+Nothing about donations is in the app, which keeps the F-Droid listing free of anti-features.

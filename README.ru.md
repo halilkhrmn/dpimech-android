@@ -117,6 +117,16 @@ cd dpimech-android
 [docs/RELEASING.md](docs/RELEASING.md), план — в [docs/PLAN.md](docs/PLAN.md). Release-сборки
 воспроизводимы.
 
+## Поддержка
+
+DPIMech бесплатен и останется бесплатным. Если он вам помог и вы хотите поддержать разработку, можно отправить пожертвование в USDT:
+
+<img src="site/donate-usdt-trc20.png" width="140" alt="USDT TRC20 QR">
+
+`TPyzVLPQz2wdbX7NmxxQayj8Zap5JKSD8j`
+
+**Сеть: только Tron (TRC20).** Монеты, отправленные в другой сети (ERC20, BEP20…), будут потеряны.
+
 ## Благодарности
 
 - [ByeDPI](https://github.com/hufrea/byedpi) (hufrea): движок обхода.

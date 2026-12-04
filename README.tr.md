@@ -116,6 +116,16 @@ Testler, release derlemesi ve proje yapısı [AGENTS.md](AGENTS.md) dosyasında.
 [docs/RELEASING.md](docs/RELEASING.md), plan için [docs/PLAN.md](docs/PLAN.md). Release derlemeleri
 yeniden üretilebilir (reproducible).
 
+## Destek
+
+DPIMech ücretsizdir ve öyle kalacak. İşine yaradıysa ve geliştirilmesine destek olmak istersen USDT ile bağış gönderebilirsin:
+
+<img src="site/donate-usdt-trc20.png" width="140" alt="USDT TRC20 QR">
+
+`TPyzVLPQz2wdbX7NmxxQayj8Zap5JKSD8j`
+
+**Ağ: yalnızca Tron (TRC20).** Başka bir ağdan (ERC20, BEP20…) gönderilen coinler kaybolur.
+
 ## Teşekkürler
 
 - [ByeDPI](https://github.com/hufrea/byedpi) (hufrea): atlatma motoru.
