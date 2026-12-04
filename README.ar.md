@@ -108,6 +108,16 @@ cd dpimech-android
 
 الاختبارات وبناء الإصدارات وبنية المشروع موضحة في [AGENTS.md](AGENTS.md). بناء الإصدارات قابل لإعادة الإنتاج.
 
+## الدعم
+
+DPIMech مجاني وسيبقى مجانيًا. إذا أفادك وأردت دعم تطويره، يمكنك إرسال تبرع بعملة USDT:
+
+<img src="site/donate-usdt-trc20.png" width="140" alt="USDT TRC20 QR">
+
+`TPyzVLPQz2wdbX7NmxxQayj8Zap5JKSD8j`
+
+**الشبكة: Tron (TRC20) فقط.** العملات المرسلة عبر شبكة أخرى (ERC20، BEP20…) تضيع.
+
 ## شكر وتقدير
 
 - [ByeDPI](https://github.com/hufrea/byedpi) من hufrea: محرّك التجاوز.

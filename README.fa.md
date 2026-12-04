@@ -112,6 +112,16 @@ cd dpimech-android
 
 آزمون‌ها، ساخت نسخهٔ انتشار و ساختار پروژه در [AGENTS.md](AGENTS.md) آمده‌اند. ساخت‌های انتشار بازتولیدپذیرند.
 
+## حمایت
+
+DPIMech رایگان است و رایگان می‌ماند. اگر به کارتان آمد و می‌خواهید از توسعهٔ آن حمایت کنید، می‌توانید کمک خود را با USDT بفرستید:
+
+<img src="site/donate-usdt-trc20.png" width="140" alt="USDT TRC20 QR">
+
+`TPyzVLPQz2wdbX7NmxxQayj8Zap5JKSD8j`
+
+**شبکه: فقط Tron (TRC20).** سکه‌هایی که در شبکهٔ دیگری (ERC20، BEP20…) فرستاده شوند از بین می‌روند.
+
 ## سپاس
 
 - [ByeDPI](https://github.com/hufrea/byedpi) از hufrea: موتور دور زدن.

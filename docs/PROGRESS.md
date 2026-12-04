@@ -64,6 +64,14 @@
 
 ## Work log
 
+### 2026-12-04 — Donations (USDT TRC20)
+
+- Done: `.github/FUNDING.yml` (Sponsor button → landing page `#support`), "Support" section with
+  the USDT (TRC20) address and QR code on the landing page and in all five READMEs
+  (DECISIONS #35). QR image: `site/donate-usdt-trc20.png`.
+- Verified: the QR image decodes back to the address (OpenCV).
+- Open: nothing in the app itself; F-Droid's `Donate`/`Bitcoin`-style fields left out for now.
+
 ### 2026-11-28 — 0.6.2 prepared
 - Done: versionCode 9, versionName 0.6.2; `changelogs/9.txt` in five languages (≤ 500 bytes); the
   About store screenshot rendered again (0.6.2). #42 answered (the bug is confirmed there) and

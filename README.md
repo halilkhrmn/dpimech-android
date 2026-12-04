@@ -118,6 +118,16 @@ Tests, release builds and the project layout are described in [AGENTS.md](AGENTS
 [docs/RELEASING.md](docs/RELEASING.md) covers signing and [docs/PLAN.md](docs/PLAN.md) the plan.
 Release builds are reproducible.
 
+## Support
+
+DPIMech is free and stays free. If it helps you and you want to support its development, you can send a donation in USDT:
+
+<img src="site/donate-usdt-trc20.png" width="140" alt="USDT TRC20 QR">
+
+`TPyzVLPQz2wdbX7NmxxQayj8Zap5JKSD8j`
+
+**Network: Tron (TRC20) only.** Coins sent on another network (ERC20, BEP20…) are lost.
+
 ## Credits
 
 - [ByeDPI](https://github.com/hufrea/byedpi) by hufrea: the bypass engine.
