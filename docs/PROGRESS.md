@@ -56,7 +56,7 @@
     retries on Maven Central's 429; released 2026-11-27
   - [x] v0.6.2 (versionCode 9): "System DNS" keeps away from Cloudflare in the Lab too, no DoH
     counts with it (#42); released 2026-11-28
-  - [ ] v0.7.0 (versionCode 10): proxy mode per profile (#45); prepared 2026-12-04, tag after the merge
+  - [x] v0.7.0 (versionCode 10): proxy mode per profile (#45); released 2026-12-04
   - [ ] IzzyOnDroid request (decide on the AI policy first, docs/IZZYONDROID.md)
   - [x] F-Droid metadata draft (`docs/fdroid/`), linted, F-Droid-style build checked
   - [x] F-Droid merge request: fdroiddata!50840, pipeline green, reproducible build verified;
@@ -65,11 +65,25 @@
 
 ## Work log
 
+### 2026-12-05 — Automatic strategy after a profile switch (#48)
+- Why: #48 (with steps and a stack trace): switching profiles while the automatic strategy was
+  testing crashed the app with `RejectedExecutionException` when the new profile failed to start
+  and the service shut its worker down; the test thread then handed its result to a dead executor.
+  Looking at it: the old profile's test was not cancelled by a switch either, so its strategy could
+  be saved into the profile that runs next.
+- Done: background threads (watchdog, automatic strategy, network and IPv6 watchers) and the start,
+  stop and revoke paths hand work to the worker through `onWorker`, which drops and logs it after
+  the service stopped. The automatic strategy is cancelled when another profile (or none) runs and
+  applies its result only to the profile it tested.
+- Verified: engine compiled, engine lint clean locally; CI. Not reproduced on a phone.
+- Open: the reporter's other profile exited with 255 at start; asked for its strategy or a report.
+
 ### 2026-12-04 — 0.7.0 prepared
 - Done: versionCode 10, versionName 0.7.0; `changelogs/10.txt` in five languages (≤ 500 bytes); the
   store descriptions list proxy mode (all under 4000 characters); About store screenshot 0.7.0.
   The test APK went to #45; the owner chose to release without waiting for its reporter.
-- Next: merge, tag `v0.7.0`.
+- Released: #47 merged (7f2b8b1, with main's donations change merged in; proxy mode became
+  DECISIONS #36), tag v0.7.0; release workflow run 47428778885 built the signed APKs.
 
 ### 2026-12-04 — Proxy mode (#45)
 - Done (DECISIONS #36): `Profile.proxy` / `proxyPort`; the engine skips the VPN and the packet
