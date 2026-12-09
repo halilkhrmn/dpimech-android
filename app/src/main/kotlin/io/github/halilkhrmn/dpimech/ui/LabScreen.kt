@@ -12,7 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -43,6 +46,7 @@ import io.github.halilkhrmn.dpimech.core.DnsCheck
 import io.github.halilkhrmn.dpimech.core.DomainPack
 import io.github.halilkhrmn.dpimech.core.Hostlist
 import io.github.halilkhrmn.dpimech.core.LabResult
+import io.github.halilkhrmn.dpimech.core.LabRun
 import io.github.halilkhrmn.dpimech.data.LabState
 import io.github.halilkhrmn.dpimech.data.QuickState
 import io.github.halilkhrmn.dpimech.data.StrategyOption
@@ -67,9 +71,17 @@ fun LabScreen(
     initialDomains: List<String> = emptyList(),
     /** Settings → "Look up the network provider"; off means the provider stays unknown. */
     providerLookup: Boolean = true,
+    /** Earlier finished runs for [targetProfile], newest first (issue #52). */
+    history: List<LabRun> = emptyList(),
+    /** "Use" on a result of an earlier run. */
+    onUseFromRun: (LabResult, LabRun) -> Unit = { _, _ -> },
+    /** Kept by the caller, so the place in the list survives other screens. */
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     LaunchedEffect(Unit) { onDetectIsp() }
     // Packs are optional: sites typed in by hand can be tested alone.
+    /** The earlier run opened in the history list, by its time. */
+    var openRun by rememberSaveable { mutableStateOf<Long?>(null) }
     var packs by rememberSaveable {
         mutableStateOf(initialPacks.ifEmpty { if (initialDomains.isEmpty()) listOf("discord") else emptyList() })
     }
@@ -91,6 +103,7 @@ fun LabScreen(
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(
                 start = 16.dp, end = 16.dp,
                 top = padding.calculateTopPadding() + 8.dp,
@@ -205,6 +218,59 @@ fun LabScreen(
             items(state.results, key = { r -> r.strategy!!.let { it.name + it.args } }) { r ->
                 ResultCard(r, targetProfile, enabled = !state.running, onUse = { onUse(r, packs, domains, false) })
             }
+            if (history.isNotEmpty() && targetProfile != null) {
+                item {
+                    Text(
+                        stringResource(R.string.lab_history_title, targetProfile),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+                history.forEach { run ->
+                    item(key = "run-${run.time}") {
+                        val open = openRun == run.time
+                        HistoryRow(run, open, onClick = { openRun = if (open) null else run.time })
+                    }
+                    if (openRun == run.time) {
+                        items(run.results.take(HISTORY_SHOWN), key = { r -> "run-${run.time}-" + r.strategy!!.let { it.name + it.args } }) { r ->
+                            ResultCard(r, targetProfile, enabled = !state.running, onUse = { onUseFromRun(r, run) })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Results shown when an earlier run is opened (the run keeps more). */
+private const val HISTORY_SHOWN = 8
+
+/** An earlier run: when, on which network, and its best strategy; tap to see its results. */
+@Composable
+private fun HistoryRow(run: LabRun, open: Boolean, onClick: () -> Unit) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val best = run.best
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    formatTime(run.time, locale) + " · " + (run.network ?: stringResource(R.string.lab_history_network_unknown)),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    best?.strategy?.let { stringResource(R.string.lab_history_best, it.name, best.ok, best.total) }
+                        ?: stringResource(R.string.lab_none_worked),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                stringResource(if (open) R.string.lab_history_hide else R.string.lab_history_show),
+            )
         }
     }
 }

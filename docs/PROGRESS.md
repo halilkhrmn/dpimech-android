@@ -5,7 +5,7 @@
 - [x] **Phase 1 — Core:** native build, VpnService, profiles, per-app bypass, hostlist, strategy list, QS tile
   - [x] Gradle skeleton (core / engine / app), version catalog, wrapper, CI workflow
   - [x] `core`: strategy file, argument policy, ciadpi command, packs, ISP table, Lab scoring, profiles
-  - [x] Native: byedpi v0.17.3 + hev-socks5-tunnel 2.18.0 submodules, ndk-build for 4 ABIs
+  - [x] Native: byedpi (v0.17.3, since 2026-12-09 commit 97bdf6b) + hev-socks5-tunnel 2.18.0 submodules, ndk-build for 4 ABIs
   - [x] Linux tests: real ciadpi (domain filter), TUN end-to-end (CI)
   - [x] `engine`: VpnService, ciadpi process, hev JNI, foreground notification with stop
   - [x] `app`: home, profile editor (packs, domains, strategy, apps, domain filter), app picker
@@ -64,6 +64,23 @@
   - [x] F-Droid: merged by the reviewers, app published (2026-11): https://f-droid.org/packages/io.github.halilkhrmn.dpimech/
 
 ## Work log
+
+### 2026-12-09 — Community strategies start again; Lab history; scroll places (#52)
+- #52 (semek123), from Russia:
+  - Done (DECISIONS #37): byedpi submodule → 97bdf6b. Before the move: host ciadpi starts all 60
+    community strategies (23 stopped with `invalid value: -A t,r,s,c` on v0.17.3), `ArgPolicy`
+    accepts all of them, and `CiadpiIntegrationTest` and `LabIntegrationTest` pass with it.
+  - Done: the Lab keeps its finished runs per profile (`LabHistory`, `files/lab-history.json`,
+    the last 5 runs with their 20 best results). They are listed under the Lab as "Earlier tests
+    for <profile>" (time, network, best); a tap shows the results, and "Use" applies them with the
+    run's sites and network. Deleted profiles' runs are dropped.
+  - Done: Home, Test and Settings keep their scroll place when Logs, the editor or the wizard is
+    opened and closed (the states live in `MainActivity`).
+  - Answered: one strategy per profile, chosen for all its sites (asked in point 4).
+- #49 answered (asked what does not work; update to 0.7.0); #50, #51 were closed as duplicates
+  (#50 has unrelated TikTok links). #48 is closed; its fix (2026-12-05) ships with this release.
+- Verified: core tests with the real ciadpi (`CIADPI=…`), `LabHistoryTest`, app unit tests and
+  renders (new `lab_history_tr`), app and engine lint, locally; CI.
 
 ### 2026-12-05 — Automatic strategy after a profile switch (#48)
 - Why: #48 (with steps and a stack trace): switching profiles while the automatic strategy was

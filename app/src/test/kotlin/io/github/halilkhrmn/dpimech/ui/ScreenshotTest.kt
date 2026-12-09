@@ -167,4 +167,19 @@ class ScreenshotTest {
         )
         shot("lab") { LabScreen(state, emptyList(), listOf("discord"), "Blocked sites", {}, { _, _, _ -> }, {}, { _, _, _, _ -> }, null) }
     }
+
+    /** Earlier runs of the profile under the Lab (issue #52); a tall screen to see them. */
+    @Test @Config(qualifiers = "+tr-w411dp-h1500dp-xxhdpi") fun labHistory() {
+        val std = LabResult.STANDARD_SET
+        val tls = LabResult(LabStrategy("TLS record split", "-r 1+s", std), 6, 6, 210, confirmed = true)
+        val disorder = LabResult(LabStrategy("Disorder multi", "-d1 -d3+s -s6+s", std), 5, 6, 180)
+        val history = listOf(
+            io.github.halilkhrmn.dpimech.core.LabRun(1_795_000_000_000, "AS9121", listOf("youtube"), results = listOf(tls, disorder)),
+            io.github.halilkhrmn.dpimech.core.LabRun(1_794_600_000_000, "mobile:28601", listOf("youtube"), results = listOf(disorder)),
+            io.github.halilkhrmn.dpimech.core.LabRun(1_794_000_000_000, null, listOf("youtube")),
+        )
+        shot("lab_history_tr") {
+            LabScreen(LabState(), emptyList(), listOf("youtube"), "YouTube", {}, { _, _, _ -> }, {}, { _, _, _, _ -> }, null, history = history)
+        }
+    }
 }

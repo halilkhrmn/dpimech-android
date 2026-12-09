@@ -294,4 +294,9 @@
     <string name="home_proxy_copy">کپی نشانی</string>
     <string name="home_proxy_hint">این را در تنظیمات پراکسی برنامه‌هایی که باید دور بزنند وارد کنید (مثلاً تلگرام: تنظیمات ← داده و فضای ذخیره‌سازی ← پراکسی). برنامه‌های بدون تنظیم پراکسی پوشش داده نمی‌شوند.</string>
     <string name="scope_proxy">پراکسی 127.0.0.1:%1$d</string>
+    <string name="lab_history_title">آزمون‌های قبلی برای %1$s</string>
+    <string name="lab_history_best">بهترین: %1$s (%2$d/%3$d)</string>
+    <string name="lab_history_network_unknown">شبکه نامعلوم</string>
+    <string name="lab_history_show">نمایش نتایج</string>
+    <string name="lab_history_hide">پنهان کردن نتایج</string>
 </resources>

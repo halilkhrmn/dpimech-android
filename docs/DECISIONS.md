@@ -283,3 +283,14 @@ covered, and ad blocking, DoH and the QUIC switch need the VPN (hidden for proxy
 The home screen shows the address with a copy button instead of the traffic chart; the port is
 checked before start ("not free" says another app has it). Ping, the watchdog, the automatic
 strategy and per-network memory work as in VPN mode.
+
+## 37. ByeDPI from a reviewed commit after v0.17.3 (2026-12-09)
+23 of the 60 strategies in the community list (ByeDPIManager) use `-A …,c` ("conn": try the next
+group when the connection itself fails). ByeDPI v0.17.3, the newest release, does not know `c`, so
+they stopped at start (`invalid value: -A t,r,s,c`, exit 255) in the Lab (issues #43, #52), while
+ByeByeDPI, built from newer ByeDPI code, runs them. The submodule now points at commit 97bdf6b
+(2026-12-04, about 50 commits after v0.17.3, no newer release). Checked before the move: the host
+build runs all 60 community strategies (23 failed before), our `ArgPolicy` accepts all of them,
+and the ciadpi integration tests (domain filter: `--hosts` per group and the empty last group; Lab
+runs) pass unchanged. F-Droid builds submodules at the pinned commit, so nothing changes there.
+Back to a tag when ByeDPI publishes the next release.

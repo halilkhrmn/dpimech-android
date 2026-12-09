@@ -120,9 +120,12 @@ fun HomeScreen(
     onBlocked: () -> Unit = {},
     /** The provider is looked up on new networks (setting on, automatic strategy, wizard done). */
     providerLookup: Boolean = true,
+    /** Kept by the caller, so the place in the list survives other screens (issue #52). */
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.SemiBold) }) }) { padding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = 16.dp, end = 16.dp,

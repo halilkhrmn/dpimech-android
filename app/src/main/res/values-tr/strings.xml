@@ -294,4 +294,9 @@
     <string name="home_proxy_copy">Adresi kopyala</string>
     <string name="home_proxy_hint">Bunu atlatma istediğiniz uygulamaların proxy ayarına girin (ör. Telegram: Ayarlar → Veri ve Depolama → Proxy). Proxy ayarı olmayan uygulamalar kapsanmaz.</string>
     <string name="scope_proxy">Proxy 127.0.0.1:%1$d</string>
+    <string name="lab_history_title">%1$s için önceki testler</string>
+    <string name="lab_history_best">En iyi: %1$s (%2$d/%3$d)</string>
+    <string name="lab_history_network_unknown">ağ bilinmiyor</string>
+    <string name="lab_history_show">Sonuçları göster</string>
+    <string name="lab_history_hide">Sonuçları gizle</string>
 </resources>

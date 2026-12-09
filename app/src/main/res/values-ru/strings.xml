@@ -300,4 +300,9 @@
     <string name="home_proxy_copy">Скопировать адрес</string>
     <string name="home_proxy_hint">Укажите это в настройках прокси приложений, которым нужен обход (например, Telegram: Настройки → Данные и память → Прокси). Приложения без настройки прокси не охватываются.</string>
     <string name="scope_proxy">Прокси 127.0.0.1:%1$d</string>
+    <string name="lab_history_title">Прошлые тесты для %1$s</string>
+    <string name="lab_history_best">Лучшая: %1$s (%2$d/%3$d)</string>
+    <string name="lab_history_network_unknown">сеть неизвестна</string>
+    <string name="lab_history_show">Показать результаты</string>
+    <string name="lab_history_hide">Скрыть результаты</string>
 </resources>
