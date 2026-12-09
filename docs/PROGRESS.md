@@ -67,13 +67,13 @@
 
 ## Work log
 
-### 2026-12-09 — 0.9.0 prepared
+### 2026-12-09 — 0.9.0 released
 
 - Done: versionCode 12 / 0.9.0 (0.8.0 was not published, so 0.9.0 carries it too); changelog 12 and a
   store description bullet (several strategies per profile, own sites, own DNS) in five languages;
   About store image re-rendered.
 - Verified: core + app tests; reporter of #52 confirmed the per-site result lists on the debug build.
-- Open/next: merge, tag v0.9.0, check the release workflow.
+- Released: tag v0.9.0 on main; release workflow green, five APKs + SHA256SUMS published.
 
 ### 2026-12-09 — Each-site Lab: every site's full result list (#52)
 
