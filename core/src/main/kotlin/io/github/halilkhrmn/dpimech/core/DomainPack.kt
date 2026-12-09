@@ -79,14 +79,25 @@ data class DomainPack(
             parse(text).getOrThrow()
         }
 
-        /** The packs in use: the newest downloaded list, or the built-in one. */
         @Volatile
-        var ALL: List<DomainPack> = embedded
+        private var shared: List<DomainPack> = embedded
+
+        /** The user's own sites (issue #52), kept on the phone; ids start with [OwnSite.ID_PREFIX]. */
+        @Volatile
+        var OWN: List<DomainPack> = emptyList()
             private set
+
+        /** The packs in use: the newest downloaded list (or the built-in one), then the user's own. */
+        val ALL: List<DomainPack> get() = shared + OWN
 
         /** Switches to a downloaded list (already checked by [parse]). */
         fun use(packs: List<DomainPack>) {
-            ALL = packs
+            shared = packs
+        }
+
+        /** The user's own sites, as packs. */
+        fun useOwn(sites: List<OwnSite>) {
+            OWN = sites.mapNotNull(OwnSite::toPack)
         }
 
         fun byId(id: String): DomainPack? = ALL.find { it.id == id }

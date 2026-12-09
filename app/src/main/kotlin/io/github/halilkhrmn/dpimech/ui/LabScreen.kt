@@ -47,6 +47,7 @@ import io.github.halilkhrmn.dpimech.core.DomainPack
 import io.github.halilkhrmn.dpimech.core.Hostlist
 import io.github.halilkhrmn.dpimech.core.LabResult
 import io.github.halilkhrmn.dpimech.core.LabRun
+import io.github.halilkhrmn.dpimech.core.SiteBest
 import io.github.halilkhrmn.dpimech.data.LabState
 import io.github.halilkhrmn.dpimech.data.QuickState
 import io.github.halilkhrmn.dpimech.data.StrategyOption
@@ -75,6 +76,12 @@ fun LabScreen(
     history: List<LabRun> = emptyList(),
     /** "Use" on a result of an earlier run. */
     onUseFromRun: (LabResult, LabRun) -> Unit = { _, _ -> },
+    /** "Each site separately" (#52): null hides the switch. */
+    onStartEachSite: ((packs: List<DomainPack>, domains: List<String>, strategies: List<StrategyOption>) -> Unit)? = null,
+    /** "Use" on the per-site results: each site's strategy into the profile. */
+    onUseSites: (sites: List<SiteBest>, packs: List<String>, domains: List<String>) -> Unit = { _, _, _ -> },
+    /** "Use for <site>" on any result of one site (#52): only that site's strategy changes. */
+    onUseSite: (site: String, result: LabResult, packs: List<String>, domains: List<String>) -> Unit = { _, _, _, _ -> },
     /** Kept by the caller, so the place in the list survives other screens. */
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
@@ -82,6 +89,9 @@ fun LabScreen(
     // Packs are optional: sites typed in by hand can be tested alone.
     /** The earlier run opened in the history list, by its time. */
     var openRun by rememberSaveable { mutableStateOf<Long?>(null) }
+    var eachSite by rememberSaveable { mutableStateOf(false) }
+    /** The site group opened under per-site results, as "<run time or now>:<site>". */
+    var openSite by rememberSaveable { mutableStateOf<String?>(null) }
     var packs by rememberSaveable {
         mutableStateOf(initialPacks.ifEmpty { if (initialDomains.isEmpty()) listOf("discord") else emptyList() })
     }
@@ -148,6 +158,18 @@ fun LabScreen(
                     Switch(checked = community, enabled = !state.running, onCheckedChange = { community = it })
                 }
             }
+            val siteCount = packs.size + allDomains.size
+            if (onStartEachSite != null && siteCount >= 2) {
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.lab_each_site), style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(R.string.lab_each_site_hint, siteCount), style = MaterialTheme.typography.bodySmall)
+                        }
+                        Switch(checked = eachSite, enabled = !state.running, onCheckedChange = { eachSite = it })
+                    }
+                }
+            }
             item {
                 if (state.running) {
                     OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel)) }
@@ -155,14 +177,20 @@ fun LabScreen(
                         progress = { if (state.total == 0) 0f else state.done.toFloat() / state.total },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     )
-                    Text(stringResource(R.string.lab_progress, state.done, state.total), style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        stringResource(R.string.lab_progress, state.done, state.total) +
+                            (state.site?.let { "\n" + stringResource(R.string.lab_each_site_now, siteLabel(it)) } ?: ""),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 } else {
                     Button(
                         enabled = (packs.isNotEmpty() || allDomains.isNotEmpty()) && chosen.isNotEmpty(),
                         onClick = {
                             domains = allDomains
                             domainInput = ""
-                            onStart(DomainPack.ALL.filter { it.id in packs }, allDomains, chosen)
+                            val chosenPacks = DomainPack.ALL.filter { it.id in packs }
+                            if (eachSite && siteCount >= 2 && onStartEachSite != null) onStartEachSite(chosenPacks, allDomains, chosen)
+                            else onStart(chosenPacks, allDomains, chosen)
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.lab_start)) }
@@ -197,7 +225,16 @@ fun LabScreen(
                     )
                 }
             }
-            if (state.finished) {
+            if (state.perSite && state.sites.isNotEmpty()) {
+                item {
+                    SitesCard(state.sites, targetProfile, enabled = state.finished, onUse = { onUseSites(state.sites, packs, domains) })
+                }
+                siteGroups(
+                    sites = state.sites, scope = "now", open = openSite, onToggle = { openSite = it },
+                    enabled = state.finished, onUse = { s, r -> onUseSite(s.site, r, packs, domains) },
+                )
+            }
+            if (state.finished && !state.perSite) {
                 item {
                     val best = LabResult.best(state.results)
                     Text(
@@ -231,11 +268,97 @@ fun LabScreen(
                         val open = openRun == run.time
                         HistoryRow(run, open, onClick = { openRun = if (open) null else run.time })
                     }
+                    if (openRun == run.time && run.sites.isNotEmpty()) {
+                        item(key = "run-${run.time}-sites") {
+                            SitesCard(run.sites, targetProfile, enabled = !state.running, onUse = { onUseSites(run.sites, run.packs, run.domains) })
+                        }
+                        siteGroups(
+                            sites = run.sites, scope = run.time.toString(), open = openSite, onToggle = { openSite = it },
+                            enabled = !state.running, onUse = { s, r -> onUseSite(s.site, r, run.packs, run.domains) },
+                        )
+                    }
                     if (openRun == run.time) {
                         items(run.results.take(HISTORY_SHOWN), key = { r -> "run-${run.time}-" + r.strategy!!.let { it.name + it.args } }) { r ->
                             ResultCard(r, targetProfile, enabled = !state.running, onUse = { onUseFromRun(r, run) })
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Every site of a per-site run as a group that opens to its full results, like a single-site test,
+ * each with "Use for <site>" (#52): the best score is not always the one that also plays video.
+ */
+private fun androidx.compose.foundation.lazy.LazyListScope.siteGroups(
+    sites: List<SiteBest>,
+    scope: String,
+    open: String?,
+    onToggle: (String?) -> Unit,
+    enabled: Boolean,
+    onUse: (SiteBest, LabResult) -> Unit,
+) {
+    sites.filter { it.results.isNotEmpty() }.forEach { s ->
+        val key = "$scope:${s.site}"
+        val isOpen = open == key
+        item(key = "group-$key") {
+            SiteGroupRow(s, isOpen, onClick = { onToggle(if (isOpen) null else key) })
+        }
+        if (isOpen) {
+            items(s.results, key = { r -> "group-$key-" + r.strategy!!.let { it.name + it.args } }) { r ->
+                ResultCard(r, null, enabled, onUse = { onUse(s, r) }, useLabel = stringResource(R.string.lab_use_for_site, siteLabel(s.site)))
+            }
+        }
+    }
+}
+
+/** A site's group header: its name, how many strategies were tested, and the arrow. */
+@Composable
+private fun SiteGroupRow(s: SiteBest, open: Boolean, onClick: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(siteLabel(s.site), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringResource(R.string.lab_site_group_hint, s.results.size),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                stringResource(if (open) R.string.lab_history_hide else R.string.lab_history_show),
+            )
+        }
+    }
+}
+
+/** A pack's name in the app language, or a typed domain as it is. */
+@Composable
+private fun siteLabel(site: String): String = DomainPack.byId(site)?.label() ?: site
+
+/** "Each site separately": every site with its best strategy, and one button to use them all. */
+@Composable
+private fun SitesCard(sites: List<SiteBest>, targetProfile: String?, enabled: Boolean, onUse: () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp)) {
+            Text(stringResource(R.string.lab_each_site_result), style = MaterialTheme.typography.titleSmall)
+            sites.forEach { s ->
+                val b = s.best
+                Text(
+                    siteLabel(s.site) + ": " + (b?.strategy?.let { "${it.name} (${b.ok}/${b.total})" } ?: stringResource(R.string.lab_each_site_none)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            if (sites.any { it.best != null }) {
+                Button(onClick = onUse, enabled = enabled, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Text(targetProfile?.let { stringResource(R.string.lab_each_site_use, it) } ?: stringResource(R.string.lab_each_site_use_new))
                 }
             }
         }
@@ -261,7 +384,8 @@ private fun HistoryRow(run: LabRun, open: Boolean, onClick: () -> Unit) {
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
-                    best?.strategy?.let { stringResource(R.string.lab_history_best, it.name, best.ok, best.total) }
+                    if (run.sites.isNotEmpty()) stringResource(R.string.lab_history_each_site, run.sites.count { it.best != null }, run.sites.size)
+                    else best?.strategy?.let { stringResource(R.string.lab_history_best, it.name, best.ok, best.total) }
                         ?: stringResource(R.string.lab_none_worked),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -276,7 +400,7 @@ private fun HistoryRow(run: LabRun, open: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ResultCard(r: LabResult, targetProfile: String?, enabled: Boolean, onUse: () -> Unit) {
+private fun ResultCard(r: LabResult, targetProfile: String?, enabled: Boolean, onUse: () -> Unit, useLabel: String? = null) {
     val s = r.strategy!!
     Card(
         colors = CardDefaults.cardColors(
@@ -297,7 +421,7 @@ private fun ResultCard(r: LabResult, targetProfile: String?, enabled: Boolean, o
             }
             Text(s.args, style = MaterialTheme.typography.bodySmall)
             Text(
-                sourceLabel(s.source) + (if (s.origin.isNotEmpty()) " · ${s.origin}" else "") +
+                sourceLabel(s.source) + (if (s.origin.isNotEmpty()) " · ${originLabel(s.origin)}" else "") +
                     (r.error?.let { "\n$it" } ?: if (r.failedDomains.isNotEmpty()) "\n" + stringResource(R.string.lab_failed, r.failedDomains.joinToString(", ")) else ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -305,7 +429,7 @@ private fun ResultCard(r: LabResult, targetProfile: String?, enabled: Boolean, o
             if (r.error == null && r.ok > 0) {
                 OutlinedButton(onClick = onUse, enabled = enabled, modifier = Modifier.padding(top = 8.dp)) {
                     Text(
-                        targetProfile?.let { stringResource(R.string.lab_use_for, it) }
+                        useLabel ?: targetProfile?.let { stringResource(R.string.lab_use_for, it) }
                             ?: stringResource(R.string.lab_use_new),
                     )
                 }
@@ -313,6 +437,11 @@ private fun ResultCard(r: LabResult, targetProfile: String?, enabled: Boolean, o
         }
     }
 }
+
+/** A community list read from a file says so in the app language. */
+@Composable
+private fun originLabel(origin: String): String =
+    if (origin == io.github.halilkhrmn.dpimech.data.StrategyRepository.FILE_ORIGIN) stringResource(R.string.community_source_file_label) else origin
 
 /** The standard set and the community list get their names in the app language. */
 @Composable

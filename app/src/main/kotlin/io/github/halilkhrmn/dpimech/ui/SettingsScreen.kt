@@ -68,6 +68,8 @@ fun SettingsScreen(
     var pickLanguage by remember { mutableStateOf(false) }
     var pickDns by remember { mutableStateOf(false) }
     var typeDoh by remember { mutableStateOf(false) }
+    var typeDot by remember { mutableStateOf(false) }
+    var typePlain by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val backupScope = androidx.compose.runtime.rememberCoroutineScope()
     val resources = androidx.compose.ui.platform.LocalResources.current
@@ -97,10 +99,36 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val updated = stringResource(R.string.strategies_updated)
     val failed = stringResource(R.string.strategies_update_failed)
+    val fileUnreadable = stringResource(R.string.community_file_unreadable)
+    fun refreshNow() {
+        if (refreshing) return
+        refreshing = true
+        scope.launch {
+            val errors = onRefreshStrategies()
+            refreshing = false
+            val shown = errors.map { if (io.github.halilkhrmn.dpimech.data.StrategyRepository.FILE_UNREADABLE in it) fileUnreadable else it }
+            snackbar.showSnackbar(if (shown.isEmpty()) updated else failed + "\n" + shown.joinToString("\n"))
+        }
+    }
+    var pickSource by remember { mutableStateOf(false) }
+    var typeSource by remember { mutableStateOf(false) }
+    // A list file on the phone: kept readable, so "Update" reads it again (#52).
+    val sourceFileLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        uri?.let {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(it, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            onChange { s -> s.copy(communitySource = it.toString()) }
+            refreshNow()
+        }
+    }
 
     Scaffold(
         topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(R.string.tab_settings)) }) },
-        snackbarHost = { SnackbarHost(snackbar) },
+        // The tabs' bottom bar is outside this Scaffold: keep the message above it (#52).
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = bottomPadding.calculateBottomPadding())) },
     ) { padding ->
         Column(
             Modifier.padding(top = padding.calculateTopPadding(), bottom = bottomPadding.calculateBottomPadding())
@@ -138,7 +166,9 @@ fun SettingsScreen(
             // user's own DoH server always is. Either way the switch does not apply.
             val systemDns = settings.dns == AppSettings.SYSTEM_DNS
             val ownDoh = AppSettings.isCustomDoh(settings.dns)
-            val fixed = systemDns || ownDoh
+            val ownDot = AppSettings.isCustomDot(settings.dns)
+            val ownPlain = AppSettings.isCustomPlain(settings.dns)
+            val fixed = systemDns || ownDoh || ownDot || ownPlain
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_doh)) },
                 supportingContent = {
@@ -147,13 +177,15 @@ fun SettingsScreen(
                             when {
                                 systemDns -> R.string.settings_doh_system
                                 ownDoh -> R.string.settings_doh_custom
+                                ownDot -> R.string.settings_doh_dot
+                                ownPlain -> R.string.settings_doh_plain
                                 else -> R.string.settings_doh_hint
                             },
                         ),
                     )
                 },
                 trailingContent = {
-                    Switch(ownDoh || (settings.encryptedDns && !systemDns), { on -> onChange { it.copy(encryptedDns = on) } }, enabled = !fixed)
+                    Switch(ownDoh || ownDot || (settings.encryptedDns && !systemDns && !ownPlain), { on -> onChange { it.copy(encryptedDns = on) } }, enabled = !fixed)
                 },
                 modifier = Modifier.clickable(enabled = !fixed) { onChange { it.copy(encryptedDns = !it.encryptedDns) } },
             )
@@ -176,6 +208,11 @@ fun SettingsScreen(
                 modifier = Modifier.clickable { onChange { it.copy(autoUpdateLists = !it.autoUpdateLists) } },
             )
             ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_community_source)) },
+                supportingContent = { Text(communitySourceLabel(settings.communitySource) + "\n" + stringResource(R.string.settings_community_source_hint)) },
+                modifier = Modifier.clickable { pickSource = true },
+            )
+            ListItem(
                 headlineContent = { Text(stringResource(R.string.strategies_update)) },
                 supportingContent = {
                     Text(
@@ -185,14 +222,7 @@ fun SettingsScreen(
                     )
                 },
                 trailingContent = { if (refreshing) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) },
-                modifier = Modifier.clickable(enabled = !refreshing) {
-                    refreshing = true
-                    scope.launch {
-                        val errors = onRefreshStrategies()
-                        refreshing = false
-                        snackbar.showSnackbar(if (errors.isEmpty()) updated else failed + "\n" + errors.joinToString("\n"))
-                    }
-                },
+                modifier = Modifier.clickable(enabled = !refreshing) { refreshNow() },
             )
             Section(stringResource(R.string.settings_section_notifications))
             ListItem(
@@ -295,13 +325,89 @@ fun SettingsScreen(
         ChoiceDialog(
             title = stringResource(R.string.settings_dns),
             options = AppSettings.DNS_SERVERS.map { it.address to dnsLabel(it.address) } +
-                (OWN_DOH to stringResource(R.string.dns_custom)),
-            selected = if (AppSettings.isCustomDoh(settings.dns)) OWN_DOH else settings.dns,
+                listOf(
+                    OWN_DOH to stringResource(R.string.dns_custom),
+                    OWN_DOT to stringResource(R.string.dns_dot),
+                    OWN_PLAIN to stringResource(R.string.dns_plain),
+                ),
+            selected = when {
+                AppSettings.isCustomDoh(settings.dns) -> OWN_DOH
+                AppSettings.isCustomDot(settings.dns) -> OWN_DOT
+                AppSettings.isCustomPlain(settings.dns) -> OWN_PLAIN
+                else -> settings.dns
+            },
             onPick = { dns ->
                 pickDns = false
-                if (dns == OWN_DOH) typeDoh = true else onChange { it.copy(dns = dns) }
+                when (dns) {
+                    OWN_DOH -> typeDoh = true
+                    OWN_DOT -> typeDot = true
+                    OWN_PLAIN -> typePlain = true
+                    else -> onChange { it.copy(dns = dns) }
+                }
             },
             onDismiss = { pickDns = false },
+        )
+    }
+    if (pickSource) {
+        val current = settings.communitySource
+        ChoiceDialog(
+            title = stringResource(R.string.settings_community_source),
+            options = listOf(
+                io.github.halilkhrmn.dpimech.core.OnlineSource.BYEBYEDPI_ID to communitySourceLabel(io.github.halilkhrmn.dpimech.core.OnlineSource.BYEBYEDPI_ID),
+                io.github.halilkhrmn.dpimech.core.OnlineSource.MANAGER_ID to communitySourceLabel(io.github.halilkhrmn.dpimech.core.OnlineSource.MANAGER_ID),
+                SOURCE_OWN_URL to stringResource(R.string.community_source_custom),
+                SOURCE_FILE to stringResource(R.string.community_source_file),
+            ),
+            selected = when {
+                current.startsWith("https://") -> SOURCE_OWN_URL
+                io.github.halilkhrmn.dpimech.core.OnlineSource.isFile(current) -> SOURCE_FILE
+                else -> current
+            },
+            onPick = { choice ->
+                pickSource = false
+                when (choice) {
+                    SOURCE_OWN_URL -> typeSource = true
+                    SOURCE_FILE -> sourceFileLauncher.launch(arrayOf("text/*", "application/octet-stream"))
+                    else -> if (choice != current) { onChange { it.copy(communitySource = choice) }; refreshNow() }
+                }
+            },
+            onDismiss = { pickSource = false },
+        )
+    }
+    if (typeSource) {
+        AddressDialog(
+            title = stringResource(R.string.community_custom_title),
+            hint = stringResource(R.string.community_custom_hint),
+            invalid = stringResource(R.string.community_custom_invalid),
+            initial = settings.communitySource.takeIf { it.startsWith("https://") }.orEmpty(),
+            check = { io.github.halilkhrmn.dpimech.core.OnlineSource.custom(it)?.url },
+            onDone = { url -> typeSource = false; onChange { it.copy(communitySource = url) }; refreshNow() },
+            onDismiss = { typeSource = false },
+        )
+    }
+    if (typeDot) {
+        AddressDialog(
+            title = stringResource(R.string.dns_dot_title),
+            hint = stringResource(R.string.dns_dot_hint),
+            invalid = stringResource(R.string.dns_dot_invalid),
+            initial = settings.dns.takeIf(AppSettings::isCustomDot)?.removePrefix(AppSettings.DOT_PREFIX).orEmpty(),
+            prefix = "",
+            check = AppSettings::customDot,
+            onDone = { v -> typeDot = false; onChange { it.copy(dns = v) } },
+            onDismiss = { typeDot = false },
+        )
+    }
+    if (typePlain) {
+        AddressDialog(
+            title = stringResource(R.string.dns_plain_title),
+            hint = stringResource(R.string.dns_plain_hint),
+            invalid = stringResource(R.string.dns_plain_invalid),
+            initial = settings.dns.takeIf(AppSettings::isCustomPlain).orEmpty(),
+            prefix = "",
+            keyboard = androidx.compose.ui.text.input.KeyboardType.Decimal,
+            check = { t -> t.trim().takeIf { AppSettings.isValidDns(it) && it != "0.0.0.0" } },
+            onDone = { v -> typePlain = false; onChange { it.copy(dns = v) } },
+            onDismiss = { typePlain = false },
         )
     }
     if (typeDoh) {
@@ -313,14 +419,73 @@ fun SettingsScreen(
     }
 }
 
-/** Choice key for "your own DoH server" in the DNS list; the setting then holds the address. */
-private const val OWN_DOH = "own-doh"
+/** Choice keys of the community source dialog; the setting then holds the address or file. */
+private const val SOURCE_OWN_URL = "own-url"
+private const val SOURCE_FILE = "file"
+
+/** "ByeByeDPI (github.com/…)", the own address, or "A file on the phone". */
+@Composable
+private fun communitySourceLabel(choice: String): String {
+    val src = io.github.halilkhrmn.dpimech.core.OnlineSource.forChoice(choice)
+    return when {
+        src == null -> stringResource(R.string.community_source_file_label)
+        choice.startsWith("https://") -> stringResource(R.string.community_source_custom_label, choice)
+        choice == io.github.halilkhrmn.dpimech.core.OnlineSource.MANAGER_ID -> "ByeDPIManager (${src.origin})"
+        else -> "ByeByeDPI (${src.origin})"
+    }
+}
+
+/** An address typed by the user, checked as it is typed ([check] gives the cleaned address or null). */
+@Composable
+internal fun AddressDialog(
+    title: String,
+    hint: String,
+    invalid: String,
+    initial: String,
+    check: (String) -> String?,
+    onDone: (String) -> Unit,
+    onDismiss: () -> Unit,
+    /** Typed in for the user when the field is empty. */
+    prefix: String = "https://",
+    keyboard: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
+) {
+    var text by rememberSaveable { mutableStateOf(initial.ifEmpty { prefix }) }
+    val value = check(text)
+    val showError = value == null && text.length > prefix.length && text.isNotBlank()
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            androidx.compose.material3.OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                isError = showError,
+                supportingText = { Text(if (showError) invalid else hint) },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = keyboard,
+                    autoCorrectEnabled = false,
+                ),
+            )
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(enabled = value != null, onClick = { value?.let(onDone) }) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Choice keys for "your own DoH / DoT / plain server" in the DNS list; the setting then holds the address. */
+internal const val OWN_DOH = "own-doh"
+internal const val OWN_DOT = "own-dot"
+internal const val OWN_PLAIN = "own-plain"
 
 /** "Cloudflare (1.1.1.1)", the translated name of the network's own DNS, or the own DoH address. */
 @Composable
-private fun dnsLabel(address: String): String = when {
+internal fun dnsLabel(address: String): String = when {
     address == AppSettings.SYSTEM_DNS -> stringResource(R.string.dns_system)
     AppSettings.isCustomDoh(address) -> stringResource(R.string.dns_custom_label, address)
+    AppSettings.isCustomDot(address) -> stringResource(R.string.dns_dot_label, address.removePrefix(AppSettings.DOT_PREFIX))
+    AppSettings.isCustomPlain(address) -> stringResource(R.string.dns_plain_label, address)
     else -> (AppSettings.DNS_SERVERS.find { it.address == address }?.name ?: "") + " ($address)"
 }
 

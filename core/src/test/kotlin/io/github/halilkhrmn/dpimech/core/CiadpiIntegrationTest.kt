@@ -38,6 +38,48 @@ class CiadpiIntegrationTest {
         assertEquals(hosts.associateWith { true }, desynced("-x 2 -s1+s", hosts, domainFilter = false))
     }
 
+    /**
+     * Several strategies in one profile (#52): each site's own group applies to its hosts only,
+     * the profile's strategy (here: none) to everything else.
+     */
+    @Test
+    fun eachSiteGetsItsOwnStrategy() {
+        assumeTrue(ciadpi != null, "set CIADPI to the ciadpi binary to run")
+        val lists = Files.createTempDirectory("lists").toFile()
+        val discord = File(lists, "discord.txt").apply { writeText(Hostlist.body(listOf("discord.com"))) }
+        val example = File(lists, "example.txt").apply { writeText(Hostlist.body(listOf("example.org"))) }
+        val port = ServerSocket(0).use { it.localPort }
+        val args = ByeDpiCommand.build(
+            ByeDpiCommand.Request(
+                "-x 2", port, lists,
+                siteGroups = listOf(ByeDpiCommand.SiteGroup(discord, "-r1+s"), ByeDpiCommand.SiteGroup(example, "-s1+s")),
+            ),
+        ).getOrThrow()
+        val log = File(lists, "ciadpi.log")
+        val hosts = listOf("discord.com", "example.org", "other.net")
+        val proc = ProcessBuilder(listOf(ciadpi!!) + args).redirectErrorStream(true).redirectOutput(log).start()
+        try {
+            waitForPort(port)
+            for (host in hosts) connectThrough(port, host)
+            Thread.sleep(300)
+        } finally {
+            proc.destroy()
+            proc.waitFor(5, TimeUnit.SECONDS)
+        }
+        assertEquals(mapOf("discord.com" to "tlsrec", "example.org" to "split", "other.net" to "send"), methods(log.readLines()), log.readText())
+    }
+
+    /** host → the first thing ciadpi logged for its first packet ("split", "tlsrec", or "send" when untouched). */
+    private fun methods(lines: List<String>): Map<String, String> {
+        val out = mutableMapOf<String, String>()
+        for (i in lines.indices) {
+            if (!lines[i].startsWith("desync TCP:")) continue
+            val host = lines.getOrNull(i + 1)?.removePrefix("host: ")?.substringBefore(' ') ?: continue
+            if (host !in out) out[host] = lines.getOrNull(i + 2).orEmpty().substringBefore(':')
+        }
+        return out
+    }
+
     /** host → whether ciadpi applied a split/disorder/fake to its first packet. */
     private fun desynced(strategy: String, hosts: List<String>, domainFilter: Boolean): Map<String, Boolean> {
         assumeTrue(ciadpi != null, "set CIADPI to the ciadpi binary to run")

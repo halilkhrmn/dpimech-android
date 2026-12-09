@@ -276,6 +276,9 @@ class MainActivity : AppCompatActivity() {
                     useLabResult(result, run.packs, run.domains, false, run.network ?: network?.networkKey, onEdit)
                 },
                 listState = lists.lab,
+                onStartEachSite = { packs, domains, chosen -> app.lab.start(packs, domains, chosen, saved.selected?.id, perSite = true) },
+                onUseSites = { sites, packs, domains -> useSiteResults(sites, packs, domains, onEdit) },
+                onUseSite = { site, result, packs, domains -> useOneSite(site, result, packs, domains, onEdit) },
                 onCancel = app.lab::cancel,
                 onUse = { result, packs, domains, start -> useLabResult(result, packs, domains, start, network?.networkKey ?: lab.isp?.networkKey, onEdit) },
                 onBack = null,
@@ -306,7 +309,7 @@ class MainActivity : AppCompatActivity() {
                 onWizard = onWizard,
                 onExport = { uri -> exportProfiles(uri) },
                 onImport = { uri -> importProfiles(uri) },
-                onRefreshStrategies = { app.strategies.refresh() },
+                onRefreshStrategies = { app.refreshLists() },
                 lastUpdated = lastUpdated,
                 onLogs = onLogs,
                 onReport = onReport,
@@ -350,6 +353,70 @@ class MainActivity : AppCompatActivity() {
         app.profiles.save(p)
         app.profiles.select(p.id)
         if (start && p.apps.isNotEmpty()) turnOn(p) else onEdit(p.id)
+    }
+
+    /**
+     * "Each site separately" (#52): every site's best strategy goes into the profile, which then
+     * uses several strategies. A site without a working strategy uses the profile's own. With no
+     * profile yet, a new one is made from the tested sites.
+     */
+    private fun useSiteResults(sites: List<io.github.halilkhrmn.dpimech.core.SiteBest>, packs: List<String>, domains: List<String>, onEdit: (String) -> Unit) {
+        val found = sites.mapNotNull { s -> s.best?.strategy?.let { s.site to StrategyEntry(it.name, it.args) } }.toMap()
+        if (found.isEmpty()) return
+        // The profile's own strategy (for the sites without one and all other connections) becomes
+        // the best of the tested ones, not an old untested one (#52).
+        val main = sites.mapNotNull { it.best }.maxOrNull()?.strategy?.let { StrategyEntry(it.name, it.args) } ?: found.values.first()
+        val current = app.profiles.saved.value.selected
+        val updated = if (current != null) {
+            // The tested sites join the profile, so each one is covered by its strategy.
+            current.copy(
+                strategy = main,
+                packs = (current.packs + packs).distinct(),
+                extraDomains = (current.extraDomains + domains).distinct(),
+                perSite = true,
+                siteStrategies = current.siteStrategies + found,
+            )
+        } else {
+            val installed = InstalledApps.packageNames(packageManager)
+            val chosen = DomainPack.ALL.filter { it.id in packs }
+            Profile(
+                id = UUID.randomUUID().toString(),
+                name = profileName(chosen, domains),
+                packs = chosen.map { it.id },
+                extraDomains = domains,
+                strategy = main,
+                apps = chosen.flatMap { it.packages }.filter { it in installed },
+                perSite = true,
+                siteStrategies = found,
+            )
+        }
+        app.profiles.save(updated)
+        app.profiles.select(updated.id)
+        EngineLog.add("strategies per site saved in \"${updated.name}\": ${found.entries.joinToString { "${it.key} = ${it.value.name}" }}")
+        when {
+            current == null -> onEdit(updated.id)
+            EngineState.flow.value is EngineState.Running -> turnOn(updated)
+        }
+    }
+
+    /**
+     * "Use for <site>" (#52): only that site's strategy changes; the profile's own strategy and the
+     * other sites stay. With no profile yet, a new one is made as for all sites.
+     */
+    private fun useOneSite(site: String, result: LabResult, packs: List<String>, domains: List<String>, onEdit: (String) -> Unit) {
+        val s = result.strategy ?: return
+        val entry = StrategyEntry(s.name, s.args)
+        val current = app.profiles.saved.value.selected
+            ?: return useSiteResults(listOf(io.github.halilkhrmn.dpimech.core.SiteBest(site, result)), packs, domains, onEdit)
+        val updated = current.copy(
+            packs = (current.packs + packs.filter { it == site }).distinct(),
+            extraDomains = (current.extraDomains + domains.filter { it == site }).distinct(),
+            perSite = true,
+            siteStrategies = current.siteStrategies + (site to entry),
+        )
+        app.profiles.save(updated)
+        EngineLog.add("strategy for $site in \"${updated.name}\": ${entry.name}")
+        if (EngineState.flow.value is EngineState.Running) turnOn(updated)
     }
 
     private fun profileFromWizard(choice: WizardChoice, country: String?, networkKey: String?): Profile {

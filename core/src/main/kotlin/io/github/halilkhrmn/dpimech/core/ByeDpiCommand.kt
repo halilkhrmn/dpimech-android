@@ -28,7 +28,15 @@ object ByeDpiCommand {
         val domainFilter: Boolean = false,
         /** Unix socket that `protect()`s ciadpi's outgoing sockets (VpnService). */
         val protectPath: String? = null,
+        /**
+         * A strategy per site (issue #52): each one runs only for its site's hosts; [strategyArgs]
+         * is for everything else. One ciadpi, one group (or chain of `-A` groups) per site.
+         */
+        val siteGroups: List<SiteGroup> = emptyList(),
     )
+
+    /** [strategyArgs] for the hosts in [hostlist] only; `{hostlist}` in them means that file. */
+    data class SiteGroup(val hostlist: File, val strategyArgs: String)
 
     /** Full argument list, without the program name. The failure message is user-facing. */
     fun build(req: Request): Result<List<String>> = runCatching {
@@ -46,9 +54,25 @@ object ByeDpiCommand {
         ArgPolicy.check(user, listOf(req.listsDir)).getOrThrow()
         val parsed = ArgPolicy.parse(user)
 
+        // Site groups come first: ciadpi takes the first group whose hosts match, so a site's own
+        // strategy wins and the profile's strategy (last) gets every other connection. "-A n"
+        // only opens the next group (no trigger).
+        val sites = req.siteGroups.map { g ->
+            val siteUser = splitArgs(g.strategyArgs).map {
+                it.replace("{sni}", DEFAULT_SNI)
+                    .replace("{hostlist}", g.hostlist.path)
+                    .replace("{lists}", req.listsDir.path)
+            }
+            ArgPolicy.check(siteUser, listOf(req.listsDir)).getOrThrow()
+            val siteParsed = ArgPolicy.parse(siteUser)
+            require(siteParsed.none { it.long == "hosts" }) { "a site's strategy cannot have its own --hosts" }
+            scopeToHosts(siteUser, siteParsed, g.hostlist.path)
+        }
+
         val args = mutableListOf("-i", LOCALHOST, "-p", req.port.toString())
         req.protectPath?.let { args += listOf("--protect-path", it) }
         if (parsed.none { it.long == "max-conn" }) args += listOf("-c", DEFAULT_MAX_CONN)
+        sites.forEach { args += it; args += listOf("-A", "n") }
         args += if (req.domainFilter && parsed.none { it.long == "hosts" }) {
             scopeToHosts(user, parsed, hostlist)
         } else {

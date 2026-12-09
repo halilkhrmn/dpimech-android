@@ -5,6 +5,7 @@
 <li>Kurulum sihirbazı: siteleri seç, DPIMech bağlantını test eder ve çalışan ayarı açar.</li>
 <li>Tüm telefon ya da yalnızca seçtiğin uygulamalar. Strateji seçtiğin sitelerle test edilir, sonra uygulamaların tüm bağlantılarında çalışır. Tüm telefon modunda bütün uygulamaların DNS sorguları Ayarlar'da seçilen DNS sunucusuna gider.</li>
 <li>Strateji Laboratuvarı: stratejileri gerçek sitelerde doğrulama turlarıyla dener ve sağlayıcında hangisinin çalıştığını gösterir.</li>
+<li>Bir profilde birden çok strateji: Laboratuvar her siteyi ayrı test edip her siteye kendi stratejisini verebilir. Kendi sitelerini ekle; kendi DNS sunucunu da kullan (DNS over HTTPS veya TLS ya da düz adres).</li>
 <li>Otomatik strateji: yeni bir ağda çalışanı bulur ve hatırlar.</li>
 <li>Atlatılan uygulamalar için şifreli DNS (DNS over HTTPS) ve tarayıcılarla YouTube'u TCP'ye geçiren isteğe bağlı QUIC engeli.</li>
 <li>Profil başına proxy modu: VPN olmadan, proxy ayarı olan uygulamalar için ByeDPI telefonda SOCKS5 proxy (127.0.0.1) olarak çalışır; başka bir VPN uygulamasıyla birlikte kullanılabilir.</li>

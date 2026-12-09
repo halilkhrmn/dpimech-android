@@ -30,6 +30,11 @@ data class AppSettings(
      * when the user runs a test; off means never.
      */
     val providerLookup: Boolean = true,
+    /**
+     * Where the community strategies come from (issue #52): [OnlineSource.BYEBYEDPI_ID],
+     * [OnlineSource.MANAGER_ID], an own `https://` address or a picked file (`content://`).
+     */
+    val communitySource: String = OnlineSource.BYEBYEDPI_ID,
     /** Download the strategy lists when the app starts and the copy is older than a week. */
     val autoUpdateLists: Boolean = true,
     /** Material You: take the colours from the wallpaper (Android 12+). */
@@ -68,6 +73,29 @@ data class AppSettings(
          * own DNS as the fallback, like the servers in the list.
          */
         fun isCustomDoh(dns: String) = dns.startsWith("https://")
+
+        /** [dns] for the user's own DNS over TLS server (issue #52): `tls://host[:port]`. */
+        const val DOT_PREFIX = "tls://"
+        fun isCustomDot(dns: String) = dns.startsWith(DOT_PREFIX)
+
+        /** A typed DoT server (`host`, `host:port` or `tls://…`), cleaned up, or null. */
+        fun customDot(text: String): String? {
+            val t = text.trim().removePrefix(DOT_PREFIX).trimEnd('/')
+            if (t.isEmpty() || t.any { it.isWhitespace() || it == '/' }) return null
+            val host = t.substringBefore(':')
+            val port = t.substringAfter(':', "")
+            if (port.isNotEmpty() && port.toIntOrNull() !in 1..65535) return null
+            // A name: the certificate is checked against it.
+            if (Hostlist.normalize(host) == null || '.' !in host || isValidDns(host)) return null
+            return DOT_PREFIX + host.lowercase() + if (port.isEmpty() || port == DotClient.DEFAULT_PORT.toString()) "" else ":$port"
+        }
+
+        /**
+         * The user's own plain DNS server (issue #52): an IPv4 address not in [DNS_SERVERS]. With
+         * no known DoH address it is asked as it is, through the tunnel (the DoH switch does not
+         * apply).
+         */
+        fun isCustomPlain(dns: String) = isValidDns(dns) && DNS_SERVERS.none { it.address == dns }
 
         /** A typed DoH address, cleaned up, or null when it is not an `https://host/...` address. */
         fun customDoh(text: String): String? {

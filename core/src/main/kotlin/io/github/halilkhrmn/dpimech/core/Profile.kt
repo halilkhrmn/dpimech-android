@@ -43,7 +43,30 @@ data class Profile(
      */
     val proxy: Boolean = false,
     val proxyPort: Int = DEFAULT_PROXY_PORT,
+    /**
+     * Several strategies in one profile (issue #52): a site with an entry in [siteStrategies]
+     * gets that strategy, everything else [strategy]. Found by the Lab's "each site separately".
+     */
+    val perSite: Boolean = false,
+    /** [sites] key → its strategy. */
+    val siteStrategies: Map<String, StrategyEntry> = emptyMap(),
 ) {
+    /** The profile's sites: its packs' ids and its own domains, as [siteStrategies] keys. */
+    val sites: List<String>
+        get() = (packs + extraDomains.mapNotNull(Hostlist::normalize)).distinct()
+
+    /** Domains of one [sites] entry (a pack's domains, or the domain itself). */
+    fun siteDomains(site: String): List<String> =
+        DomainPack.byId(site)?.domains?.mapNotNull(Hostlist::normalize) ?: listOfNotNull(Hostlist.normalize(site))
+
+    /** Hosts to test a site with: a pack's probes, or the domain itself. */
+    fun siteProbes(site: String): List<String> =
+        DomainPack.byId(site)?.probes ?: listOfNotNull(Hostlist.normalize(site))
+
+    /** The site strategies in use: on, and only for sites the profile still has. */
+    val activeSiteStrategies: Map<String, StrategyEntry>
+        get() = if (!perSite || !bypass) emptyMap() else siteStrategies.filterKeys { it in sites }
+
     /** Nothing to do: neither the bypass nor blocking. */
     val idle get() = !bypass && !adblock
 

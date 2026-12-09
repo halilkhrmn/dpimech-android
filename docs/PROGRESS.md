@@ -67,6 +67,50 @@
 
 ## Work log
 
+### 2026-12-09 — 0.9.0 prepared
+
+- Done: versionCode 12 / 0.9.0 (0.8.0 was not published, so 0.9.0 carries it too); changelog 12 and a
+  store description bullet (several strategies per profile, own sites, own DNS) in five languages;
+  About store image re-rendered.
+- Verified: core + app tests; reporter of #52 confirmed the per-site result lists on the debug build.
+- Open/next: merge, tag v0.9.0, check the release workflow.
+
+### 2026-12-09 — Each-site Lab: every site's full result list (#52)
+
+- Done: "Each site separately" keeps every site's tested strategies (best 20, also in the history);
+  the Lab shows one collapsible group per site with all its results and a "Use for <site>" button
+  that changes only that site's strategy in the profile (the reporter's #24 vs #14 case: same
+  score, only one plays YouTube video).
+- Verified: `LabHistoryTest.eachSiteRunsKeepEverySitesResults`; render `lab_each_site_groups_tr`;
+  core + app tests, app and engine lint.
+- Open/next: reporter tries the CI debug APK; then 0.9.0.
+
+### 2026-12-09 — Own sites, own DoT and plain DNS, small #52 fixes
+- From the reporter's next messages on #52.
+- Done (DECISIONS #39): `OwnSite` + `DomainPack.OWN` (core), `OwnSites` (app), the site picker's
+  "Add your own site" (first in the list, edit and delete); `DotClient` (core), `AppSettings.customDot`
+  / `isCustomPlain`, the engine's DoT upstream and plain own server; the DNS list's "own DoT" and
+  "own server (address)"; snackbar above the bottom bar; translated unreadable-file error; per-site
+  label and main strategy.
+- Verified: `OwnSiteTest`, `OwnDnsTest`, `DotTlsTest` (a real TLS server on this machine: three
+  queries on one connection, a wrong certificate name refused), all core and app tests, lint;
+  renders `site_picker_own_tr`, `dns_choices_tr`. Two dialog renders were dropped: Robolectric never
+  goes idle with a text field in a dialog (a test limit, not an app fault). DoT to a public server
+  could not be tried here (port 853 is closed in this container).
+
+### 2026-12-09 — Several strategies in one profile; community list source (#52)
+- The reporter confirmed points 1–3 of #52 with the test APK, then asked for these two.
+- Done (DECISIONS #38): `Profile.perSite` / `siteStrategies`, `ByeDpiCommand.SiteGroup` (one ciadpi,
+  a host-limited group per site, profile strategy last), the engine writes a hosts file per site;
+  the Lab's "Each site separately" (progress counts all sites, current site shown) with one card
+  of results and "Use them in <profile>"; history keeps these runs too; the editor's "A strategy
+  for each site" list. Settings → "Community list source" (ByeByeDPI default, ByeDPIManager, own
+  address, file). Problem reports list the site strategies. Strings in five languages; READMEs.
+- Verified: `SiteGroupsTest`, `CommunitySourceTest`, `CiadpiIntegrationTest` (3 tests, real ciadpi:
+  each site its own method, others untouched), all core and app tests, app and engine lint,
+  locally; renders `lab_each_site_tr`, `profile_editor_per_site_tr`, `settings_full_tr`.
+- Next: the owner looks at the renders; then the test APK goes to #52; release after its answer.
+
 ### 2026-12-09 — 0.8.0 prepared
 - Done: versionCode 11, versionName 0.8.0; `changelogs/11.txt` in five languages (≤ 500 bytes);
   About store screenshot 0.8.0. #52 answered with the test APK.

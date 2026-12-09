@@ -294,3 +294,35 @@ build runs all 60 community strategies (23 failed before), our `ArgPolicy` accep
 and the ciadpi integration tests (domain filter: `--hosts` per group and the empty last group; Lab
 runs) pass unchanged. F-Droid builds submodules at the pinned commit, so nothing changes there.
 Back to a tag when ByeDPI publishes the next release.
+
+## 38. Several strategies in one profile; the community list's source (2026-12-09)
+Issue #52 asked for both.
+- **A strategy per site:** a profile may give a site (a pack or a typed domain) its own strategy,
+  `Profile.perSite` + `siteStrategies`; everything else keeps the profile's strategy. It needs no
+  second ciadpi: ByeDPI picks, per connection, the first group whose hosts match, so each site's
+  strategy becomes a group limited to that site (`--hosts`, also after each of its own `-A`),
+  separated by `-A n` (a new group without a trigger), and the profile's strategy comes last for
+  all other hosts. Checked with the real ciadpi (`CiadpiIntegrationTest.eachSiteGetsItsOwnStrategy`:
+  two sites, two methods, other hosts untouched). The Lab's "Each site separately" runs a full test
+  per site (about n times as long, said next to the switch) and "Use" saves all of them; the editor
+  shows each site's strategy and lets the user pick or clear one. The automatic strategy and the
+  per-network memory still change only the profile's own strategy.
+- **Community list source:** Settings → "Community list source": ByeByeDPI's list (the new
+  default; same author and licence as ByeDPIManager's, and its first strategies worked better for
+  the reporter), ByeDPIManager's, an own `https://` address or a file on the phone (kept readable,
+  read again by "Update"). The choice is remembered (`AppSettings.communitySource`); the list's
+  origin is shown next to its strategies.
+
+## 39. Own sites, own DNS servers (DoT, plain) and smaller #52 fixes (2026-12-09)
+- **Own sites:** a name and its domains, kept on the phone (`files/own-sites.json`), offered in the
+  site picker first, next to the shared packs, with ids `own-…`, so profiles, the wizard and the Lab
+  use them like packs. One site no longer waits for a `domains.json` change and a release. They are
+  not in profile backups (another phone does not have them).
+- **DNS:** "Your own DNS over TLS server…" (`tls://host[:port]`, RFC 7858 on one kept TLS
+  connection, the certificate checked against the name, system DNS as fallback) and "Your own DNS
+  server (address)…" (an IPv4 address, plain DNS through the bypass; no DoH for it, since its DoH
+  address is unknown). DNS over QUIC is left out: it needs a QUIC library, which would make the app
+  much bigger.
+- **Small ones:** with per-site strategies the profile's own strategy is titled "for the other sites",
+  and "Each site separately" also sets it (the best of the tested ones); the Settings message sits
+  above the bottom bar; an unreadable community list file says so in the user's language.

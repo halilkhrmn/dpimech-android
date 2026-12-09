@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onAllNodesWithText
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.halilkhrmn.dpimech.core.AppMode
 import io.github.halilkhrmn.dpimech.core.AppSettings
@@ -166,6 +168,98 @@ class ScreenshotTest {
             ),
         )
         shot("lab") { LabScreen(state, emptyList(), listOf("discord"), "Blocked sites", {}, { _, _, _ -> }, {}, { _, _, _, _ -> }, null) }
+    }
+
+    /** "Each site separately" (#52): the switch and one strategy per site. */
+    @Test @Config(qualifiers = "+tr-w411dp-h1500dp-xxhdpi") fun labEachSite() {
+        val std = LabResult.STANDARD_SET
+        val state = LabState(
+            finished = true, perSite = true, done = 54, total = 54,
+            sites = listOf(
+                io.github.halilkhrmn.dpimech.core.SiteBest("youtube", LabResult(LabStrategy("TLS record split", "-r 1+s", std), 6, 6, 210, confirmed = true)),
+                io.github.halilkhrmn.dpimech.core.SiteBest("discord", LabResult(LabStrategy("Disorder multi", "-d1 -d3+s -s6+s", std), 4, 4, 180, confirmed = true)),
+                io.github.halilkhrmn.dpimech.core.SiteBest("example.org", null),
+            ),
+        )
+        shot("lab_each_site_tr") {
+            LabScreen(
+                state, emptyList(), listOf("youtube", "discord"), "Engelli siteler", {}, { _, _, _ -> }, {}, { _, _, _, _ -> }, null,
+                initialDomains = listOf("example.org"),
+                onStartEachSite = { _, _, _ -> },
+            )
+        }
+    }
+
+    /** Per-site results: the summary, then each site's group with all its results (#52). */
+    @Test @Config(qualifiers = "+tr-w411dp-h2400dp-xxhdpi") fun labEachSiteGroups() {
+        val std = LabResult.STANDARD_SET
+        val bbd = "Topluluk listesi"
+        fun r(name: String, args: String, ok: Int, ms: Int, confirmed: Boolean = false) =
+            LabResult(LabStrategy(name, args, bbd, "github.com/romanvht/ByeByeDPI"), ok, 6, ms, confirmed = confirmed)
+        val yt = listOf(
+            r("#24", "-r5+s -s25+s -a1 -At,r,s,c -s50 -r5+s -s50+s -a1", 6, 160, true),
+            r("#14", "-d1 -s1+s -s3+s -s6+s -s9+s -s12+s -s15+s -s20+s -s30+s -a1", 6, 160, true),
+            r("#3", "-o1 -a1 -At,r,s,c -f-1 -a1", 5, 190),
+        )
+        val fb = listOf(r("#4", "-o1 -a1 -At,r,s,c -s1 -s5+s -a1", 6, 210, true))
+        val state = LabState(
+            finished = true, perSite = true, done = 120, total = 120,
+            sites = listOf(
+                io.github.halilkhrmn.dpimech.core.SiteBest("youtube", yt.first(), yt),
+                io.github.halilkhrmn.dpimech.core.SiteBest("facebook", fb.first(), fb),
+            ),
+        )
+        compose.setContent {
+            DpimechTheme {
+                LabScreen(
+                    state, emptyList(), listOf("youtube", "facebook"), "YouTube + Facebook", {}, { _, _, _ -> }, {}, { _, _, _, _ -> }, null,
+                    onStartEachSite = { _, _, _ -> },
+                )
+            }
+        }
+        compose.onAllNodesWithText("YouTube")[0].performClick()
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("${System.getProperty("roborazzi.output.dir", "build/screenshots")}/lab_each_site_groups_tr.png")
+    }
+
+    @Test @Config(qualifiers = "+tr-w411dp-h1700dp-xxhdpi") fun profileEditorPerSite() = shot("profile_editor_per_site_tr") {
+        ProfileEditor(
+            discord.copy(
+                name = "Engelli siteler", packs = listOf("youtube", "discord"), extraDomains = listOf("example.org"),
+                perSite = true, siteStrategies = mapOf("youtube" to StrategyEntry("TLS record split", "-r 1+s"), "discord" to StrategyEntry("Disorder multi", "-d1 -d3+s -s6+s")),
+            ),
+            emptyList(), {}, {}, {},
+        )
+    }
+
+    @Test @Config(qualifiers = "+tr-w411dp-h2400dp-xxhdpi") fun settingsSources() = shot("settings_full_tr") {
+        SettingsScreen(AppSettings(language = "tr"), {}, {}, {}, { emptyList() }, 1_790_000_000_000, {}, {}, PaddingValues())
+    }
+
+    /** The site list with one of the user's own sites (#52). */
+    @Test @Config(qualifiers = "+tr") fun sitePickerOwn() {
+        val forum = io.github.halilkhrmn.dpimech.core.OwnSite("own-1", "Forumum", listOf("forum.example.org", "cdn.example.org"))
+        io.github.halilkhrmn.dpimech.data.OwnSites.save(forum)
+        try {
+            shot("site_picker_own_tr") { SitePickerSheet(listOf("youtube", "own-1"), {}, {}) }
+        } finally {
+            io.github.halilkhrmn.dpimech.data.OwnSites.remove("own-1")
+        }
+    }
+
+    /** Settings → DNS server, with the own DoH / DoT / plain choices (#40, #52). */
+    @Test @Config(qualifiers = "+tr") fun dnsChoices() = shot("dns_choices_tr") {
+        ChoiceDialog(
+            title = androidx.compose.ui.res.stringResource(io.github.halilkhrmn.dpimech.R.string.settings_dns),
+            options = AppSettings.DNS_SERVERS.map { it.address to dnsLabel(it.address) } + listOf(
+                OWN_DOH to androidx.compose.ui.res.stringResource(io.github.halilkhrmn.dpimech.R.string.dns_custom),
+                OWN_DOT to androidx.compose.ui.res.stringResource(io.github.halilkhrmn.dpimech.R.string.dns_dot),
+                OWN_PLAIN to androidx.compose.ui.res.stringResource(io.github.halilkhrmn.dpimech.R.string.dns_plain),
+            ),
+            selected = OWN_DOT,
+            onPick = {},
+            onDismiss = {},
+        )
     }
 
     /** Earlier runs of the profile under the Lab (issue #52); a tall screen to see them. */

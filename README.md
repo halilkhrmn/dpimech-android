@@ -51,6 +51,9 @@ Android 8.0 or newer.
   app's DNS goes to the DNS server chosen in Settings.
 - **Strategy Lab:** tests strategies against real sites, with confirmation rounds, and shows which
   one works on your provider. Presets for known providers are tried first.
+- **Several strategies in one profile:** the Lab can test each site on its own, and the profile then
+  gives every site its own strategy. Earlier Lab runs are kept per profile. The community list comes
+  from ByeByeDPI's list by default, or ByeDPIManager's, your own address or a file.
 - **Automatic strategy per network:** on a new Wi-Fi or mobile operator it finds what works and
   remembers it.
 - **Encrypted DNS (DoH)** for the bypassed apps (a server from the list or your own), and an optional **QUIC block** so browsers and

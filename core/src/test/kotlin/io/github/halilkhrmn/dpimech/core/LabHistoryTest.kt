@@ -31,4 +31,14 @@ class LabHistoryTest {
         assertEquals(LabHistory(), LabHistory.decode("not json"))
         assertEquals(LabHistory(), LabHistory.decode(null))
     }
+
+    @Test
+    fun eachSiteRunsKeepEverySitesResults() {
+        val many = (1..30).map { result("s$it", it % 7) }
+        val h = LabHistory().add("p", LabRun(time = 1, sites = listOf(SiteBest("youtube", many.max(), many), SiteBest("x.org"))))
+        val yt = h.of("p").single().sites.first()
+        assertEquals(LabHistory.KEEP_RESULTS, yt.results.size)
+        assertEquals(6, yt.results.first().ok, "best first")
+        assertEquals(h, LabHistory.decode(h.encode()))
+    }
 }

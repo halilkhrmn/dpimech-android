@@ -21,7 +21,7 @@ data class TunnelConfig(
 ) {
     /** What the VPN announces as DNS server. */
     val announcedDns: String
-        get() = if (dns == AppSettings.SYSTEM_DNS || AppSettings.isCustomDoh(dns)) systemDnsAddress else dns
+        get() = if (dns == AppSettings.SYSTEM_DNS || AppSettings.isCustomDoh(dns) || AppSettings.isCustomDot(dns)) systemDnsAddress else dns
 
     init {
         require(socksPort in 1..65535) { "invalid port $socksPort" }

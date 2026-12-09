@@ -67,6 +67,8 @@ class BypassVpnService : VpnService() {
     private var filter: PacketFilter? = null
     private var tunnelFilter: TunnelFilter? = null
     private var doh: DohClient? = null
+    /** The user's own DNS over TLS server (#52), instead of [doh]. */
+    private var dot: io.github.halilkhrmn.dpimech.core.DotClient? = null
     private var dnsChain: DnsChain? = null
     /** Ad blocking of the running profile, or null. */
     @Volatile
@@ -137,7 +139,10 @@ class BypassVpnService : VpnService() {
                 notifyStrategy = intent.getBooleanExtra(EXTRA_NOTIFY_STRATEGY, true)
                 notifyErrors = intent.getBooleanExtra(EXTRA_NOTIFY_ERRORS, true)
                 // The user's own DoH server (issue #40) is always asked over HTTPS.
-                encryptDns = intent.getBooleanExtra(EXTRA_DOH, true) || AppSettings.isCustomDoh(dns)
+                // An own plain server with no known DoH address is asked as it is (#52); an own
+                // DoT server is always encrypted.
+                encryptDns = (intent.getBooleanExtra(EXTRA_DOH, true) || AppSettings.isCustomDoh(dns) || AppSettings.isCustomDot(dns)) &&
+                    !AppSettings.isCustomPlain(dns)
                 blockQuic = intent.getBooleanExtra(EXTRA_BLOCK_QUIC, false)
                 goForeground(p)
                 onWorker("start") { startEngine(p) }
@@ -307,7 +312,12 @@ class BypassVpnService : VpnService() {
         check(TProxy.TProxyStartService(yaml.path, pf?.hevFd?.fd ?: fd.fd)) { "tunnel did not start" }
         EngineLog.add(
             "tunnel up (IPv6 ${if (ipv6) "on" else "off"}" +
-                (if (systemDns) ", system DNS" else if (encryptDns) ", DNS over HTTPS ${doh?.url}, system DNS as fallback" else "") +
+                (
+                    if (systemDns) ", system DNS"
+                    else if (dot != null) ", DNS over TLS ${dot?.host}:${dot?.port}, system DNS as fallback"
+                    else if (encryptDns) ", DNS over HTTPS ${doh?.url}, system DNS as fallback"
+                    else ", DNS $dns through the tunnel"
+                    ) +
                 (if (blockQuic) ", QUIC blocked" else "") +
                 (if (rulesForAds != null) ", ad blocking" else "") + ")",
         )
@@ -357,6 +367,22 @@ class BypassVpnService : VpnService() {
         }
     }
 
+    /**
+     * Hosts files for the profile's site strategies (#52), one per site, next to the profile's own.
+     * Empty when the profile has one strategy for everything (or the bypass is off).
+     */
+    private fun siteGroups(p: Profile): List<ByeDpiCommand.SiteGroup> {
+        val sites = p.activeSiteStrategies
+        if (sites.isEmpty()) return emptyList()
+        val lists = File(filesDir, "lists").apply { mkdirs() }
+        val id = p.id.filter { it.isLetterOrDigit() }
+        return sites.mapNotNull { (site, entry) ->
+            val domains = p.siteDomains(site).ifEmpty { return@mapNotNull null }
+            val name = "profile-$id-site-" + site.filter { it.isLetterOrDigit() }.take(40) + ".txt"
+            ByeDpiCommand.SiteGroup(File(lists, name).apply { writeText(Hostlist.body(domains)) }, entry.args)
+        }.also { groups -> if (groups.isNotEmpty()) EngineLog.add("strategies per site: ${sites.entries.joinToString { "${it.key} = ${it.value.name}" }}") }
+    }
+
     private fun buildArgs(p: Profile, entry: StrategyEntry, port: Int, hostlist: File?) = ByeDpiCommand.build(
         ByeDpiCommand.Request(
             // Bypass off (an ad blocker-only profile): no options, ciadpi only relays.
@@ -365,6 +391,7 @@ class BypassVpnService : VpnService() {
             listsDir = File(filesDir, "lists"),
             hostlist = hostlist,
             domainFilter = p.bypass && p.domainFilter && hostlist != null,
+            siteGroups = if (p.bypass) siteGroups(p) else emptyList(),
         ),
     )
 
@@ -505,6 +532,8 @@ class BypassVpnService : VpnService() {
         filter = null
         tunnelFilter = null
         doh = null
+        dot?.close()
+        dot = null
         dnsChain = null
         blocker = null
         runCatching { tun?.close() }
@@ -542,12 +571,12 @@ class BypassVpnService : VpnService() {
             while (isActive) {
                 val c = runCatching { TProxy.TProxyGetStats() }.getOrNull()
                 val rules = tunnelFilter
-                val resolver = doh
+                val encrypted = doh?.answered?.get() ?: dot?.answered?.get()
                 EngineStats.update { s ->
                     (if (c != null && c.size >= 4) s.sample(downCounter = c[3], upCounter = c[1], now = System.currentTimeMillis()) else s)
                         .copy(
                             dnsQueries = rules?.dnsQueries?.get() ?: 0,
-                            dnsEncrypted = resolver?.answered?.get() ?: 0,
+                            dnsEncrypted = encrypted ?: 0,
                             quicBlocked = rules?.quicDropped?.get() ?: 0,
                             adsBlocked = AdblockLog.count,
                         )
@@ -598,7 +627,13 @@ class BypassVpnService : VpnService() {
      * the network's own DNS alone. The first fallback is logged and, if wanted, notified once.
      */
     private fun dnsUpstream(systemOnly: Boolean): DnsChain = dnsChain ?: DnsChain(
-        primary = if (systemOnly) null else doh ?: DohClient(DohClient.urlFor(dns)).also { doh = it },
+        primary = when {
+            systemOnly -> null
+            AppSettings.isCustomDot(dns) -> dot ?: io.github.halilkhrmn.dpimech.core.DotClient.parse(dns)?.let { (host, port) ->
+                io.github.halilkhrmn.dpimech.core.DotClient(host, port).also { dot = it }
+            }
+            else -> doh ?: DohClient(DohClient.urlFor(dns)).also { doh = it }
+        },
         fallback = SystemDns(this),
         onFallback = {
             EngineLog.add("DNS: $dns did not answer, using the network's own DNS")

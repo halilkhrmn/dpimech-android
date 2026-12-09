@@ -4,6 +4,7 @@ import android.content.Context
 import io.github.halilkhrmn.dpimech.core.DnsCheck
 import io.github.halilkhrmn.dpimech.core.LabHistory
 import io.github.halilkhrmn.dpimech.core.LabRun
+import io.github.halilkhrmn.dpimech.core.SiteBest
 import io.github.halilkhrmn.dpimech.core.DomainPack
 import io.github.halilkhrmn.dpimech.DpimechApp
 import io.github.halilkhrmn.dpimech.core.AppSettings
@@ -38,6 +39,10 @@ data class LabState(
     val finished: Boolean = false,
     /** DNS answers that differ from DNS over HTTPS (signs of DNS blocking). */
     val dns: List<DnsCheck.Finding> = emptyList(),
+    /** "Each site separately" (#52): the sites done so far and the one being tested. */
+    val perSite: Boolean = false,
+    val sites: List<SiteBest> = emptyList(),
+    val site: String? = null,
 )
 
 /** The quick site check under the Test tab: one address, directly and through the bypass. */
@@ -106,7 +111,14 @@ class LabController(private val context: Context) {
      * Tests [options] on the probe hosts of [packs] plus [domains] typed in by hand. A finished run
      * is kept in [history] under [profileId] (the profile the Lab is used for), if there is one.
      */
-    fun start(packs: List<DomainPack>, domains: List<String>, options: List<StrategyOption>, profileId: String? = null) {
+    fun start(
+        packs: List<DomainPack>,
+        domains: List<String>,
+        options: List<StrategyOption>,
+        profileId: String? = null,
+        /** Test every site on its own and find a strategy for each (issue #52). */
+        perSite: Boolean = false,
+    ) {
         if (state.value.running) return
         cancelled = false
         val strategies = IspLookup.markRecommended(
@@ -114,7 +126,7 @@ class LabController(private val context: Context) {
             state.value.isp?.known,
         )
         val probes = (packs.flatMap { it.probes } + domains).distinct()
-        state.update { LabState(running = true, isp = it.isp) }
+        state.update { LabState(running = true, isp = it.isp, perSite = perSite) }
         // Keeps the process (and the test) alive while the user is in another app.
         io.github.halilkhrmn.dpimech.lab.LabService.start(context)
         thread(name = "lab", isDaemon = true) {
@@ -123,14 +135,18 @@ class LabController(private val context: Context) {
             try {
                 val dns = checkDns(probes)
                 state.update { it.copy(dns = dns) }
-                runner.run(
-                    LabRequest(strategies, probes),
-                    listener = { done, total, r -> state.update { it.add(done, total, r) } },
-                    cancelled = { cancelled },
-                )
-                state.update { it.copy(running = false, finished = !cancelled) }
+                if (perSite) {
+                    runEachSite(runner, strategies, packs.map { it.id } + domains, packs)
+                } else {
+                    runner.run(
+                        LabRequest(strategies, probes),
+                        listener = { done, total, r -> state.update { it.add(done, total, r) } },
+                        cancelled = { cancelled },
+                    )
+                }
+                state.update { it.copy(running = false, finished = !cancelled, site = null) }
                 val done = state.value
-                if (profileId != null && !cancelled && done.results.isNotEmpty()) {
+                if (profileId != null && !cancelled && (done.results.isNotEmpty() || done.sites.isNotEmpty())) {
                     saveHistory(
                         historyState.value.add(
                             profileId,
@@ -141,6 +157,7 @@ class LabController(private val context: Context) {
                                 domains = domains,
                                 baseline = done.baseline,
                                 results = done.results,
+                                sites = done.sites,
                             ),
                         ),
                     )
@@ -188,6 +205,30 @@ class LabController(private val context: Context) {
                 conn.disconnect()
             }
         }.getOrNull()
+    }
+
+    /**
+     * "Each site separately": one full Lab run per site (a pack's probes, or a typed domain), one
+     * after the other; the progress counts all of them. Each site keeps its best working strategy.
+     */
+    private fun runEachSite(runner: LabRunner, strategies: List<LabStrategy>, sites: List<String>, packs: List<DomainPack>) {
+        sites.forEachIndexed { i, site ->
+            if (cancelled) return
+            val probes = packs.find { it.id == site }?.probes ?: listOf(site)
+            state.update { it.copy(site = site) }
+            val results = runCatching {
+                runner.run(
+                    LabRequest(strategies, probes),
+                    listener = { done, total, _ -> state.update { it.copy(done = i * total + done, total = sites.size * total) } },
+                    cancelled = { cancelled },
+                )
+            }.onFailure { EngineLog.add("lab: $site failed: $it") }.getOrNull().orEmpty()
+            val tested = results.filter { it.strategy != null }
+            val best = LabResult.best(tested)?.takeIf { it.ok > 0 }
+            EngineLog.add("lab: $site -> ${best?.strategy?.name ?: "nothing worked"}")
+            val kept = tested.sortedDescending().take(LabHistory.KEEP_RESULTS)
+            state.update { it.copy(sites = it.sites + SiteBest(site, best, kept)) }
+        }
     }
 
     fun cancel() {

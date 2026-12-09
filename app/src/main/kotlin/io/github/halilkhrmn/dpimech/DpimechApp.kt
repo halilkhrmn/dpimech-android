@@ -40,6 +40,8 @@ class DpimechApp : Application() {
         // First: the log file and the crash handler, so the next report shows how a crash ended.
         CrashRecorder.install(filesDir)
         // The block list catalog comes from main; a debug build made by CI reads its own branch's.
+        // Before the profiles: they may use the user's own sites (#52).
+        io.github.halilkhrmn.dpimech.data.OwnSites.init(filesDir)
         AdblockStore.init(filesDir, BlockListCatalog.url(BuildConfig.CATALOG_BRANCH))
         profiles = ProfileRepository(filesDir)
         strategies = StrategyRepository(filesDir)
@@ -93,9 +95,16 @@ class DpimechApp : Application() {
         val last = strategies.lastUpdated.value
         if (last != null && System.currentTimeMillis() - last < LIST_MAX_AGE_MS) return
         scope.launch {
-            val errors = strategies.refresh()
+            val errors = refreshLists()
             EngineLog.add(if (errors.isEmpty()) "strategy lists updated" else "strategy list update failed: ${errors.joinToString("; ")}")
         }
+    }
+
+    /** Downloads the strategy lists, the community list from the chosen source (#52). */
+    suspend fun refreshLists(): List<String> = strategies.refresh(settings.settings.value.communitySource) { uri ->
+        runCatching {
+            contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { it.readBytes().decodeToString() }
+        }.getOrNull()
     }
 
     /** Starts the bypass with the current settings (VPN permission must already be granted). */

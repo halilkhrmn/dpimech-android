@@ -16,6 +16,10 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -64,7 +68,9 @@ fun SitePicker(
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val language = LocalConfiguration.current.locales[0].language
-    val chosen = DomainPack.ALL.filter { it.id in selected }
+    // Read so the row follows changes to the user's own sites (#52).
+    val own by io.github.halilkhrmn.dpimech.data.OwnSites.flow.collectAsState()
+    val chosen = remember(own, selected) { DomainPack.ALL.filter { it.id in selected } }
     val resources = LocalResources.current
     Card(modifier.fillMaxWidth()) {
         ListItem(
@@ -94,14 +100,18 @@ fun SitePicker(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SitePickerSheet(initial: List<String>, onDone: (List<String>) -> Unit, onDismiss: () -> Unit) {
+internal fun SitePickerSheet(initial: List<String>, onDone: (List<String>) -> Unit, onDismiss: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var picked by remember { mutableStateOf(initial) }
     var query by rememberSaveable { mutableStateOf("") }
+    val own by io.github.halilkhrmn.dpimech.data.OwnSites.flow.collectAsState()
+    /** null: no dialog; an empty site: a new one; otherwise the site being edited. */
+    var editing by remember { mutableStateOf<io.github.halilkhrmn.dpimech.core.OwnSite?>(null) }
     val language = LocalConfiguration.current.locales[0].language
     val resources = LocalResources.current
     val q = query.trim().lowercase()
-    val shown = DomainPack.ALL.filter { p ->
+    // The user's own sites first, so they are found at once (#52).
+    val shown = remember(own) { DomainPack.OWN + DomainPack.ALL.filterNot { io.github.halilkhrmn.dpimech.core.OwnSite.isOwn(it.id) } }.filter { p ->
         q.isEmpty() || p.displayName(language).lowercase().contains(q) || p.name.lowercase().contains(q) ||
             p.domains.any { it.contains(q) }
     }
@@ -123,6 +133,13 @@ private fun SitePickerSheet(initial: List<String>, onDone: (List<String>) -> Uni
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             )
+            androidx.compose.material3.TextButton(
+                onClick = { editing = io.github.halilkhrmn.dpimech.core.OwnSite("", query.trim(), emptyList()) },
+                modifier = Modifier.padding(horizontal = 12.dp),
+            ) {
+                Icon(Icons.Default.Add, null, Modifier.padding(end = 8.dp))
+                Text(stringResource(R.string.own_site_add))
+            }
             LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 520.dp)) {
                 items(shown, key = { it.id }) { p ->
                     val on = p.id in picked
@@ -137,9 +154,19 @@ private fun SitePickerSheet(initial: List<String>, onDone: (List<String>) -> Uni
                         // The row is the toggle; the box only shows its state.
                         Checkbox(checked = on, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
                         Text(p.label(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        val mine = own.find { it.id == p.id }
+                        if (mine != null) {
+                            IconButton(onClick = { editing = mine }) { Icon(Icons.Default.Edit, stringResource(R.string.own_site_edit, p.name)) }
+                        }
                         // Fixed width, aligned to the end: the labels line up in every row.
                         Text(
-                            stringResource(if (p.packages.isNotEmpty()) R.string.site_kind_app else R.string.site_kind_web),
+                            stringResource(
+                                when {
+                                    mine != null -> R.string.site_kind_own
+                                    p.packages.isNotEmpty() -> R.string.site_kind_app
+                                    else -> R.string.site_kind_web
+                                },
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.End,
@@ -156,6 +183,7 @@ private fun SitePickerSheet(initial: List<String>, onDone: (List<String>) -> Uni
                         )
                     }
                 }
+
             }
             HorizontalDivider()
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -169,4 +197,72 @@ private fun SitePickerSheet(initial: List<String>, onDone: (List<String>) -> Uni
             Spacer(Modifier.padding(bottom = 4.dp))
         }
     }
+    editing?.let { site ->
+        OwnSiteDialog(
+            site = site,
+            onSave = { saved ->
+                io.github.halilkhrmn.dpimech.data.OwnSites.save(saved)
+                // A new site is ticked at once.
+                if (site.id.isEmpty()) picked = picked + saved.id
+                editing = null
+            },
+            onDelete = if (site.id.isEmpty()) null else {
+                {
+                    io.github.halilkhrmn.dpimech.data.OwnSites.remove(site.id)
+                    picked = picked - site.id
+                    editing = null
+                }
+            },
+            onDismiss = { editing = null },
+        )
+    }
+}
+
+/** A name and the domains of one of the user's own sites (#52): add, change or delete. */
+@Composable
+internal fun OwnSiteDialog(
+    site: io.github.halilkhrmn.dpimech.core.OwnSite,
+    onSave: (io.github.halilkhrmn.dpimech.core.OwnSite) -> Unit,
+    onDelete: (() -> Unit)?,
+    onDismiss: () -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf(site.name) }
+    var domains by rememberSaveable { mutableStateOf(site.domains.joinToString("\n")) }
+    val made = if (site.id.isEmpty()) io.github.halilkhrmn.dpimech.core.OwnSite.create(name, domains)
+    else io.github.halilkhrmn.dpimech.core.OwnSite.create(name, domains, id = site.id)
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (site.id.isEmpty()) R.string.own_site_add else R.string.own_site_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name, onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.own_site_name)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = domains, onValueChange = { domains = it },
+                    label = { Text(stringResource(R.string.own_site_domains)) },
+                    supportingText = { Text(stringResource(R.string.own_site_domains_hint)) },
+                    minLines = 3,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
+                        autoCorrectEnabled = false,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(enabled = made != null, onClick = { made?.let(onSave) }) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = {
+            Row {
+                onDelete?.let { del ->
+                    androidx.compose.material3.TextButton(onClick = del) { Text(stringResource(R.string.own_site_delete)) }
+                }
+                androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            }
+        },
+    )
 }
