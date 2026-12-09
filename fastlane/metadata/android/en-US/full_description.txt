@@ -5,6 +5,7 @@
 <li>Setup wizard: pick the sites, DPIMech tests your connection and turns on the setting that works.</li>
 <li>Whole phone or only the apps you pick. Strategies are tested with your sites, then work for all of the apps' connections. In whole-phone mode every app's DNS goes to the DNS server chosen in Settings.</li>
 <li>Strategy Lab: tests strategies against real sites with confirmation rounds and shows which one works on your provider.</li>
+<li>Several strategies in one profile: the Lab can test each site separately and give every site its own strategy. Add your own sites; use your own DNS server too (DNS over HTTPS or TLS, or a plain address).</li>
 <li>Automatic strategy: on a new network it finds and remembers what works there.</li>
 <li>Encrypted DNS (DNS over HTTPS) for the bypassed apps, and an optional QUIC block so browsers and YouTube use TCP.</li>
 <li>Proxy mode per profile: ByeDPI as a SOCKS5 proxy on the phone (127.0.0.1) for apps with a proxy setting, without the VPN, so it runs next to another VPN app.</li>
