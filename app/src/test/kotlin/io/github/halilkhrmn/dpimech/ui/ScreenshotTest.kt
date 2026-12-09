@@ -202,6 +202,32 @@ class ScreenshotTest {
         SettingsScreen(AppSettings(language = "tr"), {}, {}, {}, { emptyList() }, 1_790_000_000_000, {}, {}, PaddingValues())
     }
 
+    /** The site list with one of the user's own sites (#52). */
+    @Test @Config(qualifiers = "+tr") fun sitePickerOwn() {
+        val forum = io.github.halilkhrmn.dpimech.core.OwnSite("own-1", "Forumum", listOf("forum.example.org", "cdn.example.org"))
+        io.github.halilkhrmn.dpimech.data.OwnSites.save(forum)
+        try {
+            shot("site_picker_own_tr") { SitePickerSheet(listOf("youtube", "own-1"), {}, {}) }
+        } finally {
+            io.github.halilkhrmn.dpimech.data.OwnSites.remove("own-1")
+        }
+    }
+
+    /** Settings → DNS server, with the own DoH / DoT / plain choices (#40, #52). */
+    @Test @Config(qualifiers = "+tr") fun dnsChoices() = shot("dns_choices_tr") {
+        ChoiceDialog(
+            title = androidx.compose.ui.res.stringResource(io.github.halilkhrmn.dpimech.R.string.settings_dns),
+            options = AppSettings.DNS_SERVERS.map { it.address to dnsLabel(it.address) } + listOf(
+                OWN_DOH to androidx.compose.ui.res.stringResource(io.github.halilkhrmn.dpimech.R.string.dns_custom),
+                OWN_DOT to androidx.compose.ui.res.stringResource(io.github.halilkhrmn.dpimech.R.string.dns_dot),
+                OWN_PLAIN to androidx.compose.ui.res.stringResource(io.github.halilkhrmn.dpimech.R.string.dns_plain),
+            ),
+            selected = OWN_DOT,
+            onPick = {},
+            onDismiss = {},
+        )
+    }
+
     /** Earlier runs of the profile under the Lab (issue #52); a tall screen to see them. */
     @Test @Config(qualifiers = "+tr-w411dp-h1500dp-xxhdpi") fun labHistory() {
         val std = LabResult.STANDARD_SET

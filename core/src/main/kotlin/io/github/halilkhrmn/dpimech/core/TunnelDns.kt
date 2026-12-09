@@ -129,6 +129,9 @@ class DohClient(
             "83.220.169.155" to "https://dns.comss.one/dns-query",
         )
 
+        /** Whether [server] (an address from the list) has a known DoH endpoint. */
+        fun knows(server: String) = server in KNOWN
+
         /** DoH URL for a DNS server address or the user's own DoH address; unknown servers use Cloudflare. */
         fun urlFor(server: String) = if (AppSettings.isCustomDoh(server)) server else KNOWN[server] ?: KNOWN.getValue("1.1.1.1")
 

@@ -321,4 +321,26 @@
     <string name="profile_per_site_hint">Sites with their own strategy use it; everything else uses the strategy above. Find them in Test → \"Each site separately\", or pick one below.</string>
     <string name="profile_per_site_default">The profile\'s strategy</string>
     <string name="profile_per_site_clear">Use the profile\'s strategy for %1$s</string>
+    <string name="community_file_unreadable">The list file cannot be read (moved or deleted?). Pick it again in \"Community list source\"; the old list stays meanwhile.</string>
+    <string name="profile_strategy_others">Strategy for the other sites</string>
+    <string name="dns_dot">Your own DNS over TLS server…</string>
+    <string name="dns_dot_label">Own DoT (%1$s)</string>
+    <string name="dns_dot_title">Your own DNS over TLS server</string>
+    <string name="dns_dot_hint">Its name, e.g. dns.adguard-dns.com (port 853, or name:port). The same as Android\'s Private DNS. If it does not answer, the network\'s own DNS is used.</string>
+    <string name="dns_dot_invalid">Enter a server name (not an address), optionally with :port.</string>
+    <string name="dns_plain">Your own DNS server (address)…</string>
+    <string name="dns_plain_label">Own server (%1$s)</string>
+    <string name="dns_plain_title">Your own DNS server</string>
+    <string name="dns_plain_hint">Its IPv4 address, e.g. 77.88.8.8. Asked unencrypted (plain DNS), through the bypass.</string>
+    <string name="dns_plain_invalid">Enter an IPv4 address like 77.88.8.8.</string>
+    <string name="settings_doh_dot">DNS over TLS is always encrypted; the network\'s own DNS is the fallback.</string>
+    <string name="settings_doh_plain">Your own server has no known DoH address: DNS goes to it unencrypted, through the bypass.</string>
+    <string name="site_kind_own">Your site</string>
+    <string name="own_site_add">Add your own site</string>
+    <string name="own_site_title">Your site</string>
+    <string name="own_site_edit">Change %1$s</string>
+    <string name="own_site_name">Name</string>
+    <string name="own_site_domains">Domains</string>
+    <string name="own_site_domains_hint">One per line or separated by spaces; subdomains are included. The first ones are used to test strategies.</string>
+    <string name="own_site_delete">Delete</string>
 </resources>

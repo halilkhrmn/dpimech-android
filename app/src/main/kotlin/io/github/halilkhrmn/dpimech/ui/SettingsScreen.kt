@@ -68,6 +68,8 @@ fun SettingsScreen(
     var pickLanguage by remember { mutableStateOf(false) }
     var pickDns by remember { mutableStateOf(false) }
     var typeDoh by remember { mutableStateOf(false) }
+    var typeDot by remember { mutableStateOf(false) }
+    var typePlain by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val backupScope = androidx.compose.runtime.rememberCoroutineScope()
     val resources = androidx.compose.ui.platform.LocalResources.current
@@ -97,13 +99,15 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val updated = stringResource(R.string.strategies_updated)
     val failed = stringResource(R.string.strategies_update_failed)
+    val fileUnreadable = stringResource(R.string.community_file_unreadable)
     fun refreshNow() {
         if (refreshing) return
         refreshing = true
         scope.launch {
             val errors = onRefreshStrategies()
             refreshing = false
-            snackbar.showSnackbar(if (errors.isEmpty()) updated else failed + "\n" + errors.joinToString("\n"))
+            val shown = errors.map { if (io.github.halilkhrmn.dpimech.data.StrategyRepository.FILE_UNREADABLE in it) fileUnreadable else it }
+            snackbar.showSnackbar(if (shown.isEmpty()) updated else failed + "\n" + shown.joinToString("\n"))
         }
     }
     var pickSource by remember { mutableStateOf(false) }
@@ -123,7 +127,8 @@ fun SettingsScreen(
 
     Scaffold(
         topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(R.string.tab_settings)) }) },
-        snackbarHost = { SnackbarHost(snackbar) },
+        // The tabs' bottom bar is outside this Scaffold: keep the message above it (#52).
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = bottomPadding.calculateBottomPadding())) },
     ) { padding ->
         Column(
             Modifier.padding(top = padding.calculateTopPadding(), bottom = bottomPadding.calculateBottomPadding())
@@ -161,7 +166,9 @@ fun SettingsScreen(
             // user's own DoH server always is. Either way the switch does not apply.
             val systemDns = settings.dns == AppSettings.SYSTEM_DNS
             val ownDoh = AppSettings.isCustomDoh(settings.dns)
-            val fixed = systemDns || ownDoh
+            val ownDot = AppSettings.isCustomDot(settings.dns)
+            val ownPlain = AppSettings.isCustomPlain(settings.dns)
+            val fixed = systemDns || ownDoh || ownDot || ownPlain
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_doh)) },
                 supportingContent = {
@@ -170,13 +177,15 @@ fun SettingsScreen(
                             when {
                                 systemDns -> R.string.settings_doh_system
                                 ownDoh -> R.string.settings_doh_custom
+                                ownDot -> R.string.settings_doh_dot
+                                ownPlain -> R.string.settings_doh_plain
                                 else -> R.string.settings_doh_hint
                             },
                         ),
                     )
                 },
                 trailingContent = {
-                    Switch(ownDoh || (settings.encryptedDns && !systemDns), { on -> onChange { it.copy(encryptedDns = on) } }, enabled = !fixed)
+                    Switch(ownDoh || ownDot || (settings.encryptedDns && !systemDns && !ownPlain), { on -> onChange { it.copy(encryptedDns = on) } }, enabled = !fixed)
                 },
                 modifier = Modifier.clickable(enabled = !fixed) { onChange { it.copy(encryptedDns = !it.encryptedDns) } },
             )
@@ -316,11 +325,25 @@ fun SettingsScreen(
         ChoiceDialog(
             title = stringResource(R.string.settings_dns),
             options = AppSettings.DNS_SERVERS.map { it.address to dnsLabel(it.address) } +
-                (OWN_DOH to stringResource(R.string.dns_custom)),
-            selected = if (AppSettings.isCustomDoh(settings.dns)) OWN_DOH else settings.dns,
+                listOf(
+                    OWN_DOH to stringResource(R.string.dns_custom),
+                    OWN_DOT to stringResource(R.string.dns_dot),
+                    OWN_PLAIN to stringResource(R.string.dns_plain),
+                ),
+            selected = when {
+                AppSettings.isCustomDoh(settings.dns) -> OWN_DOH
+                AppSettings.isCustomDot(settings.dns) -> OWN_DOT
+                AppSettings.isCustomPlain(settings.dns) -> OWN_PLAIN
+                else -> settings.dns
+            },
             onPick = { dns ->
                 pickDns = false
-                if (dns == OWN_DOH) typeDoh = true else onChange { it.copy(dns = dns) }
+                when (dns) {
+                    OWN_DOH -> typeDoh = true
+                    OWN_DOT -> typeDot = true
+                    OWN_PLAIN -> typePlain = true
+                    else -> onChange { it.copy(dns = dns) }
+                }
             },
             onDismiss = { pickDns = false },
         )
@@ -362,6 +385,31 @@ fun SettingsScreen(
             onDismiss = { typeSource = false },
         )
     }
+    if (typeDot) {
+        AddressDialog(
+            title = stringResource(R.string.dns_dot_title),
+            hint = stringResource(R.string.dns_dot_hint),
+            invalid = stringResource(R.string.dns_dot_invalid),
+            initial = settings.dns.takeIf(AppSettings::isCustomDot)?.removePrefix(AppSettings.DOT_PREFIX).orEmpty(),
+            prefix = "",
+            check = AppSettings::customDot,
+            onDone = { v -> typeDot = false; onChange { it.copy(dns = v) } },
+            onDismiss = { typeDot = false },
+        )
+    }
+    if (typePlain) {
+        AddressDialog(
+            title = stringResource(R.string.dns_plain_title),
+            hint = stringResource(R.string.dns_plain_hint),
+            invalid = stringResource(R.string.dns_plain_invalid),
+            initial = settings.dns.takeIf(AppSettings::isCustomPlain).orEmpty(),
+            prefix = "",
+            keyboard = androidx.compose.ui.text.input.KeyboardType.Decimal,
+            check = { t -> t.trim().takeIf { AppSettings.isValidDns(it) && it != "0.0.0.0" } },
+            onDone = { v -> typePlain = false; onChange { it.copy(dns = v) } },
+            onDismiss = { typePlain = false },
+        )
+    }
     if (typeDoh) {
         CustomDohDialog(
             initial = settings.dns.takeIf(AppSettings::isCustomDoh).orEmpty(),
@@ -389,7 +437,7 @@ private fun communitySourceLabel(choice: String): String {
 
 /** An address typed by the user, checked as it is typed ([check] gives the cleaned address or null). */
 @Composable
-private fun AddressDialog(
+internal fun AddressDialog(
     title: String,
     hint: String,
     invalid: String,
@@ -397,10 +445,13 @@ private fun AddressDialog(
     check: (String) -> String?,
     onDone: (String) -> Unit,
     onDismiss: () -> Unit,
+    /** Typed in for the user when the field is empty. */
+    prefix: String = "https://",
+    keyboard: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
 ) {
-    var text by rememberSaveable { mutableStateOf(initial.ifEmpty { "https://" }) }
+    var text by rememberSaveable { mutableStateOf(initial.ifEmpty { prefix }) }
     val value = check(text)
-    val showError = value == null && text.length > "https://".length
+    val showError = value == null && text.length > prefix.length && text.isNotBlank()
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -411,7 +462,7 @@ private fun AddressDialog(
                 isError = showError,
                 supportingText = { Text(if (showError) invalid else hint) },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
+                    keyboardType = keyboard,
                     autoCorrectEnabled = false,
                 ),
             )
@@ -423,14 +474,18 @@ private fun AddressDialog(
     )
 }
 
-/** Choice key for "your own DoH server" in the DNS list; the setting then holds the address. */
-private const val OWN_DOH = "own-doh"
+/** Choice keys for "your own DoH / DoT / plain server" in the DNS list; the setting then holds the address. */
+internal const val OWN_DOH = "own-doh"
+internal const val OWN_DOT = "own-dot"
+internal const val OWN_PLAIN = "own-plain"
 
 /** "Cloudflare (1.1.1.1)", the translated name of the network's own DNS, or the own DoH address. */
 @Composable
-private fun dnsLabel(address: String): String = when {
+internal fun dnsLabel(address: String): String = when {
     address == AppSettings.SYSTEM_DNS -> stringResource(R.string.dns_system)
     AppSettings.isCustomDoh(address) -> stringResource(R.string.dns_custom_label, address)
+    AppSettings.isCustomDot(address) -> stringResource(R.string.dns_dot_label, address.removePrefix(AppSettings.DOT_PREFIX))
+    AppSettings.isCustomPlain(address) -> stringResource(R.string.dns_plain_label, address)
     else -> (AppSettings.DNS_SERVERS.find { it.address == address }?.name ?: "") + " ($address)"
 }
 

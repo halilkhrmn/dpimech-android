@@ -69,7 +69,7 @@ class StrategyRepository(dir: File) {
         runCatching {
             val src = OnlineSource.forChoice(communitySource)
             val text = if (src == null) {
-                readFile(communitySource)?.takeIf { it.length <= MAX_SIZE } ?: throw IOException("the file cannot be read")
+                readFile(communitySource)?.takeIf { it.length <= MAX_SIZE } ?: throw IOException(FILE_UNREADABLE)
             } else {
                 download(src.url)
             }
@@ -114,6 +114,9 @@ class StrategyRepository(dir: File) {
 
     companion object {
         private const val MAX_SIZE = 512 * 1024
+
+        /** Error for a picked list file that was moved or deleted; the app shows it in the user's language. */
+        const val FILE_UNREADABLE = "community-file-unreadable"
 
         /** Origin shown for a list read from a file on the phone. */
         const val FILE_ORIGIN = "file"

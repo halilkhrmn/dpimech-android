@@ -326,4 +326,26 @@
     <string name="profile_per_site_hint">Сайты со своей стратегией используют её, всё остальное — стратегию выше. Подберите их в Тест → «Каждый сайт отдельно» или выберите ниже.</string>
     <string name="profile_per_site_default">Стратегия профиля</string>
     <string name="profile_per_site_clear">Стратегия профиля для %1$s</string>
+    <string name="community_file_unreadable">Файл списка не читается (перемещён или удалён?). Выберите его снова в «Источник списка сообщества»; пока остаётся старый список.</string>
+    <string name="profile_strategy_others">Стратегия для остальных сайтов</string>
+    <string name="dns_dot">Свой сервер DNS over TLS…</string>
+    <string name="dns_dot_label">Свой DoT (%1$s)</string>
+    <string name="dns_dot_title">Свой сервер DNS over TLS</string>
+    <string name="dns_dot_hint">Имя, например dns.adguard-dns.com (порт 853 или имя:порт). То же, что частный DNS Android. Если не отвечает, используется DNS сети.</string>
+    <string name="dns_dot_invalid">Введите имя сервера (не адрес), можно с :порт.</string>
+    <string name="dns_plain">Свой DNS-сервер (адрес)…</string>
+    <string name="dns_plain_label">Свой сервер (%1$s)</string>
+    <string name="dns_plain_title">Свой DNS-сервер</string>
+    <string name="dns_plain_hint">Его адрес IPv4, например 77.88.8.8. Запросы без шифрования (обычный DNS), через обход.</string>
+    <string name="dns_plain_invalid">Введите адрес IPv4, например 77.88.8.8.</string>
+    <string name="settings_doh_dot">DNS over TLS всегда шифрован; при сбое используется DNS сети.</string>
+    <string name="settings_doh_plain">У вашего сервера нет известного адреса DoH: DNS идёт к нему без шифрования, через обход.</string>
+    <string name="site_kind_own">Ваш сайт</string>
+    <string name="own_site_add">Добавить свой сайт</string>
+    <string name="own_site_title">Ваш сайт</string>
+    <string name="own_site_edit">Изменить %1$s</string>
+    <string name="own_site_name">Название</string>
+    <string name="own_site_domains">Домены</string>
+    <string name="own_site_domains_hint">По одному в строке или через пробел; поддомены включены. Первые используются в тесте стратегий.</string>
+    <string name="own_site_delete">Удалить</string>
 </resources>

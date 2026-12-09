@@ -203,3 +203,55 @@ class CustomDohTest {
         kotlin.test.assertEquals("9.9.9.9", TunnelConfig(socksPort = 1, dns = "9.9.9.9").announcedDns)
     }
 }
+
+class OwnDnsTest {
+    private fun query(id: Int) = byteArrayOf((id shr 8).toByte(), id.toByte(), 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 7) +
+        "example".toByteArray() + byteArrayOf(3) + "com".toByteArray() + byteArrayOf(0, 0, 1, 0, 1)
+
+    @Test
+    fun dotAddressesAreCleanedUp() {
+        kotlin.test.assertEquals("tls://dns.adguard-dns.com", AppSettings.customDot(" dns.adguard-dns.com "))
+        kotlin.test.assertEquals("tls://dns.adguard-dns.com", AppSettings.customDot("tls://dns.adguard-dns.com:853"))
+        kotlin.test.assertEquals("tls://one.one.one.one:8853", AppSettings.customDot("one.one.one.one:8853"))
+        kotlin.test.assertNull(AppSettings.customDot("1.1.1.1"), "an address cannot be checked against a certificate here")
+        kotlin.test.assertNull(AppSettings.customDot("https://dns.google/dns-query"))
+        kotlin.test.assertNull(AppSettings.customDot("dns.google:0"))
+        kotlin.test.assertEquals("dns.adguard-dns.com" to 853, DotClient.parse("tls://dns.adguard-dns.com"))
+        kotlin.test.assertEquals("one.one.one.one" to 8853, DotClient.parse("tls://one.one.one.one:8853"))
+        kotlin.test.assertTrue(AppSettings.isCustomDot("tls://x.org"))
+        kotlin.test.assertEquals(TunnelConfig.systemDnsAddress, TunnelConfig(socksPort = 1, dns = "tls://x.org").announcedDns)
+    }
+
+    @Test
+    fun ownPlainServers() {
+        kotlin.test.assertTrue(AppSettings.isCustomPlain("77.88.8.8"))
+        kotlin.test.assertFalse(AppSettings.isCustomPlain("1.1.1.1"), "a listed server")
+        kotlin.test.assertFalse(AppSettings.isCustomPlain(AppSettings.SYSTEM_DNS))
+        kotlin.test.assertFalse(DohClient.knows("77.88.8.8"))
+        kotlin.test.assertTrue(DohClient.knows("1.1.1.1"))
+    }
+
+    @Test
+    fun dotFramesMessagesAndKeepsTheQueryId() {
+        val framed = DotClient.frame(byteArrayOf(1, 2, 3))
+        kotlin.test.assertContentEquals(byteArrayOf(0, 3, 1, 2, 3), framed)
+        kotlin.test.assertContentEquals(byteArrayOf(1, 2, 3), DotClient.unframe(java.io.DataInputStream(framed.inputStream())))
+        val q = query(0x4242)
+        val client = DotClient("dns.example", transport = { msg -> DnsMessage.withId(msg, 7) })
+        kotlin.test.assertEquals(0x4242, DnsMessage.id(client.resolve(q)!!))
+        kotlin.test.assertEquals(1, client.answered.get())
+    }
+
+    @Test
+    fun dotRestsAfterFailures() {
+        var t = 0L
+        var calls = 0
+        val client = DotClient("dns.example", transport = { calls++; error("down") }, now = { t })
+        repeat(DohClient.MAX_FAILURES) { kotlin.test.assertNull(client.resolve(query(1))) }
+        kotlin.test.assertNull(client.resolve(query(1)))
+        kotlin.test.assertEquals(DohClient.MAX_FAILURES, calls, "resting: no attempt")
+        t += DohClient.REST_MS + 1
+        client.resolve(query(1))
+        kotlin.test.assertEquals(DohClient.MAX_FAILURES + 1, calls)
+    }
+}

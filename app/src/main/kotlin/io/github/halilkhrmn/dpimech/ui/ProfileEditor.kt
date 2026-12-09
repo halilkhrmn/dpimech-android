@@ -205,7 +205,7 @@ fun ProfileEditor(
                 Switch(checked = domainFilter, onCheckedChange = { domainFilter = it })
             }
 
-            Section(stringResource(R.string.profile_strategy))
+            Section(stringResource(if (perSite) R.string.profile_strategy_others else R.string.profile_strategy))
             OutlinedButton(onClick = { pickStrategy = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(strategyName.ifBlank { stringResource(R.string.profile_strategy_choose) })
             }

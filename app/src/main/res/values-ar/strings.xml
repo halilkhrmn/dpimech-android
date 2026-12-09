@@ -332,4 +332,26 @@
     <string name="profile_per_site_hint">المواقع ذات الاستراتيجية الخاصة تستخدمها؛ والباقي يستخدم الاستراتيجية أعلاه. ابحث عنها في الاختبار ← «كل موقع على حدة» أو اختر أدناه.</string>
     <string name="profile_per_site_default">استراتيجية الملف</string>
     <string name="profile_per_site_clear">استراتيجية الملف لـ %1$s</string>
+    <string name="community_file_unreadable">تعذّرت قراءة ملف القائمة (نُقل أو حُذف؟). اختره مجددًا في «مصدر قائمة المجتمع»؛ وتبقى القائمة القديمة حتى ذلك.</string>
+    <string name="profile_strategy_others">استراتيجية للمواقع الأخرى</string>
+    <string name="dns_dot">خادم DNS over TLS خاص بك…</string>
+    <string name="dns_dot_label">DoT خاص (%1$s)</string>
+    <string name="dns_dot_title">خادم DNS over TLS خاص بك</string>
+    <string name="dns_dot_hint">اسمه، مثل dns.adguard-dns.com (المنفذ 853 أو الاسم:المنفذ). مثل DNS الخاص في أندرويد. إذا لم يستجب، يُستخدم DNS الشبكة.</string>
+    <string name="dns_dot_invalid">أدخل اسم خادم (لا عنوانًا)، مع :المنفذ إن شئت.</string>
+    <string name="dns_plain">خادم DNS خاص بك (عنوان)…</string>
+    <string name="dns_plain_label">خادم خاص (%1$s)</string>
+    <string name="dns_plain_title">خادم DNS خاص بك</string>
+    <string name="dns_plain_hint">عنوان IPv4، مثل 77.88.8.8. يُسأل دون تشفير (DNS عادي) عبر التجاوز.</string>
+    <string name="dns_plain_invalid">أدخل عنوان IPv4 مثل 77.88.8.8.</string>
+    <string name="settings_doh_dot">DNS over TLS مشفّر دائمًا؛ وعند الفشل يُستخدم DNS الشبكة.</string>
+    <string name="settings_doh_plain">ليس لخادمك عنوان DoH معروف: يذهب DNS إليه دون تشفير عبر التجاوز.</string>
+    <string name="site_kind_own">موقعك</string>
+    <string name="own_site_add">أضف موقعك</string>
+    <string name="own_site_title">موقعك</string>
+    <string name="own_site_edit">تعديل %1$s</string>
+    <string name="own_site_name">الاسم</string>
+    <string name="own_site_domains">النطاقات</string>
+    <string name="own_site_domains_hint">واحد في كل سطر أو مفصولة بمسافات؛ وتشمل النطاقات الفرعية. تُستخدم الأولى لاختبار الاستراتيجيات.</string>
+    <string name="own_site_delete">حذف</string>
 </resources>

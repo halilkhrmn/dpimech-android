@@ -74,6 +74,29 @@ data class AppSettings(
          */
         fun isCustomDoh(dns: String) = dns.startsWith("https://")
 
+        /** [dns] for the user's own DNS over TLS server (issue #52): `tls://host[:port]`. */
+        const val DOT_PREFIX = "tls://"
+        fun isCustomDot(dns: String) = dns.startsWith(DOT_PREFIX)
+
+        /** A typed DoT server (`host`, `host:port` or `tls://…`), cleaned up, or null. */
+        fun customDot(text: String): String? {
+            val t = text.trim().removePrefix(DOT_PREFIX).trimEnd('/')
+            if (t.isEmpty() || t.any { it.isWhitespace() || it == '/' }) return null
+            val host = t.substringBefore(':')
+            val port = t.substringAfter(':', "")
+            if (port.isNotEmpty() && port.toIntOrNull() !in 1..65535) return null
+            // A name: the certificate is checked against it.
+            if (Hostlist.normalize(host) == null || '.' !in host || isValidDns(host)) return null
+            return DOT_PREFIX + host.lowercase() + if (port.isEmpty() || port == DotClient.DEFAULT_PORT.toString()) "" else ":$port"
+        }
+
+        /**
+         * The user's own plain DNS server (issue #52): an IPv4 address not in [DNS_SERVERS]. With
+         * no known DoH address it is asked as it is, through the tunnel (the DoH switch does not
+         * apply).
+         */
+        fun isCustomPlain(dns: String) = isValidDns(dns) && DNS_SERVERS.none { it.address == dns }
+
         /** A typed DoH address, cleaned up, or null when it is not an `https://host/...` address. */
         fun customDoh(text: String): String? {
             val u = text.trim()

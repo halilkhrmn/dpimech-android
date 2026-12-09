@@ -320,4 +320,26 @@
     <string name="profile_per_site_hint">Kendi stratejisi olan siteler onu kullanır; geri kalan her şey yukarıdaki stratejiyi kullanır. Test → \"Her siteyi ayrı test et\" ile bulun ya da aşağıdan seçin.</string>
     <string name="profile_per_site_default">Profilin stratejisi</string>
     <string name="profile_per_site_clear">%1$s için profilin stratejisini kullan</string>
+    <string name="community_file_unreadable">Liste dosyası okunamıyor (taşındı ya da silindi mi?). \"Topluluk listesi kaynağı\"ndan yeniden seçin; o zamana kadar eski liste kullanılır.</string>
+    <string name="profile_strategy_others">Diğer siteler için strateji</string>
+    <string name="dns_dot">Kendi DNS over TLS sunucun…</string>
+    <string name="dns_dot_label">Kendi DoT (%1$s)</string>
+    <string name="dns_dot_title">Kendi DNS over TLS sunucun</string>
+    <string name="dns_dot_hint">Adı, ör. dns.adguard-dns.com (port 853, ya da ad:port). Android\'in Özel DNS\'iyle aynı türden. Cevap vermezse ağın kendi DNS\'i kullanılır.</string>
+    <string name="dns_dot_invalid">Bir sunucu adı girin (adres değil), isterseniz :port ile.</string>
+    <string name="dns_plain">Kendi DNS sunucun (adres)…</string>
+    <string name="dns_plain_label">Kendi sunucu (%1$s)</string>
+    <string name="dns_plain_title">Kendi DNS sunucun</string>
+    <string name="dns_plain_hint">IPv4 adresi, ör. 77.88.8.8. Şifresiz (düz DNS) ve atlatma üzerinden sorulur.</string>
+    <string name="dns_plain_invalid">77.88.8.8 gibi bir IPv4 adresi girin.</string>
+    <string name="settings_doh_dot">DNS over TLS her zaman şifrelidir; cevap gelmezse ağın kendi DNS\'i kullanılır.</string>
+    <string name="settings_doh_plain">Kendi sunucunun bilinen bir DoH adresi yok: DNS ona şifresiz ve atlatma üzerinden gider.</string>
+    <string name="site_kind_own">Kendi siten</string>
+    <string name="own_site_add">Kendi siteni ekle</string>
+    <string name="own_site_title">Kendi siten</string>
+    <string name="own_site_edit">%1$s sitesini değiştir</string>
+    <string name="own_site_name">Ad</string>
+    <string name="own_site_domains">Alan adları</string>
+    <string name="own_site_domains_hint">Her satıra bir tane ya da boşlukla ayırarak; alt alan adları dahildir. İlkleri strateji testinde kullanılır.</string>
+    <string name="own_site_delete">Sil</string>
 </resources>

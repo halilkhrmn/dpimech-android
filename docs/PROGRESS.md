@@ -67,6 +67,19 @@
 
 ## Work log
 
+### 2026-12-09 — Own sites, own DoT and plain DNS, small #52 fixes
+- From the reporter's next messages on #52.
+- Done (DECISIONS #39): `OwnSite` + `DomainPack.OWN` (core), `OwnSites` (app), the site picker's
+  "Add your own site" (first in the list, edit and delete); `DotClient` (core), `AppSettings.customDot`
+  / `isCustomPlain`, the engine's DoT upstream and plain own server; the DNS list's "own DoT" and
+  "own server (address)"; snackbar above the bottom bar; translated unreadable-file error; per-site
+  label and main strategy.
+- Verified: `OwnSiteTest`, `OwnDnsTest`, `DotTlsTest` (a real TLS server on this machine: three
+  queries on one connection, a wrong certificate name refused), all core and app tests, lint;
+  renders `site_picker_own_tr`, `dns_choices_tr`. Two dialog renders were dropped: Robolectric never
+  goes idle with a text field in a dialog (a test limit, not an app fault). DoT to a public server
+  could not be tried here (port 853 is closed in this container).
+
 ### 2026-12-09 — Several strategies in one profile; community list source (#52)
 - The reporter confirmed points 1–3 of #52 with the test APK, then asked for these two.
 - Done (DECISIONS #38): `Profile.perSite` / `siteStrategies`, `ByeDpiCommand.SiteGroup` (one ciadpi,

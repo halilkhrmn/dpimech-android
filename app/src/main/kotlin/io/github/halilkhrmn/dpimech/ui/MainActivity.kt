@@ -362,10 +362,14 @@ class MainActivity : AppCompatActivity() {
     private fun useSiteResults(sites: List<io.github.halilkhrmn.dpimech.core.SiteBest>, packs: List<String>, domains: List<String>, onEdit: (String) -> Unit) {
         val found = sites.mapNotNull { s -> s.best?.strategy?.let { s.site to StrategyEntry(it.name, it.args) } }.toMap()
         if (found.isEmpty()) return
+        // The profile's own strategy (for the sites without one and all other connections) becomes
+        // the best of the tested ones, not an old untested one (#52).
+        val main = sites.mapNotNull { it.best }.maxOrNull()?.strategy?.let { StrategyEntry(it.name, it.args) } ?: found.values.first()
         val current = app.profiles.saved.value.selected
         val updated = if (current != null) {
             // The tested sites join the profile, so each one is covered by its strategy.
             current.copy(
+                strategy = main,
                 packs = (current.packs + packs).distinct(),
                 extraDomains = (current.extraDomains + domains).distinct(),
                 perSite = true,
@@ -379,7 +383,7 @@ class MainActivity : AppCompatActivity() {
                 name = profileName(chosen, domains),
                 packs = chosen.map { it.id },
                 extraDomains = domains,
-                strategy = found.values.first(),
+                strategy = main,
                 apps = chosen.flatMap { it.packages }.filter { it in installed },
                 perSite = true,
                 siteStrategies = found,
