@@ -1,0 +1,1 @@
+Yeni ByeDPI: başlarken duran topluluk stratejileri (-A …,c) artık çalışıyor. Strateji Laboratuvarı her profilin son testlerini saklıyor. Ana sayfa, Test ve Ayarlar kaydırma yerini koruyor. Otomatik strateji testi sırasında profil değiştirince oluşan çökme düzeltildi; sonuç artık başka profile yazılmıyor.

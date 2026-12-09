@@ -57,6 +57,8 @@
   - [x] v0.6.2 (versionCode 9): "System DNS" keeps away from Cloudflare in the Lab too, no DoH
     counts with it (#42); released 2026-11-28
   - [x] v0.7.0 (versionCode 10): proxy mode per profile (#45); released 2026-12-04
+  - [ ] v0.8.0 (versionCode 11): ByeDPI after v0.17.3 (community strategies), Lab history per
+    profile, kept scroll places (#52), automatic strategy fix (#48); prepared 2026-12-09
   - [ ] IzzyOnDroid request (decide on the AI policy first, docs/IZZYONDROID.md)
   - [x] F-Droid metadata draft (`docs/fdroid/`), linted, F-Droid-style build checked
   - [x] F-Droid merge request: fdroiddata!50840, pipeline green, reproducible build verified;
@@ -64,6 +66,11 @@
   - [x] F-Droid: merged by the reviewers, app published (2026-11): https://f-droid.org/packages/io.github.halilkhrmn.dpimech/
 
 ## Work log
+
+### 2026-12-09 — 0.8.0 prepared
+- Done: versionCode 11, versionName 0.8.0; `changelogs/11.txt` in five languages (≤ 500 bytes);
+  About store screenshot 0.8.0. #52 answered with the test APK.
+- Next: merge, tag `v0.8.0`.
 
 ### 2026-12-09 — Community strategies start again; Lab history; scroll places (#52)
 - #52 (semek123), from Russia:
