@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onAllNodesWithText
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.halilkhrmn.dpimech.core.AppMode
 import io.github.halilkhrmn.dpimech.core.AppSettings
@@ -186,6 +188,38 @@ class ScreenshotTest {
                 onStartEachSite = { _, _, _ -> },
             )
         }
+    }
+
+    /** Per-site results: the summary, then each site's group with all its results (#52). */
+    @Test @Config(qualifiers = "+tr-w411dp-h2400dp-xxhdpi") fun labEachSiteGroups() {
+        val std = LabResult.STANDARD_SET
+        val bbd = "Topluluk listesi"
+        fun r(name: String, args: String, ok: Int, ms: Int, confirmed: Boolean = false) =
+            LabResult(LabStrategy(name, args, bbd, "github.com/romanvht/ByeByeDPI"), ok, 6, ms, confirmed = confirmed)
+        val yt = listOf(
+            r("#24", "-r5+s -s25+s -a1 -At,r,s,c -s50 -r5+s -s50+s -a1", 6, 160, true),
+            r("#14", "-d1 -s1+s -s3+s -s6+s -s9+s -s12+s -s15+s -s20+s -s30+s -a1", 6, 160, true),
+            r("#3", "-o1 -a1 -At,r,s,c -f-1 -a1", 5, 190),
+        )
+        val fb = listOf(r("#4", "-o1 -a1 -At,r,s,c -s1 -s5+s -a1", 6, 210, true))
+        val state = LabState(
+            finished = true, perSite = true, done = 120, total = 120,
+            sites = listOf(
+                io.github.halilkhrmn.dpimech.core.SiteBest("youtube", yt.first(), yt),
+                io.github.halilkhrmn.dpimech.core.SiteBest("facebook", fb.first(), fb),
+            ),
+        )
+        compose.setContent {
+            DpimechTheme {
+                LabScreen(
+                    state, emptyList(), listOf("youtube", "facebook"), "YouTube + Facebook", {}, { _, _, _ -> }, {}, { _, _, _, _ -> }, null,
+                    onStartEachSite = { _, _, _ -> },
+                )
+            }
+        }
+        compose.onAllNodesWithText("YouTube")[0].performClick()
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("${System.getProperty("roborazzi.output.dir", "build/screenshots")}/lab_each_site_groups_tr.png")
     }
 
     @Test @Config(qualifiers = "+tr-w411dp-h1700dp-xxhdpi") fun profileEditorPerSite() = shot("profile_editor_per_site_tr") {

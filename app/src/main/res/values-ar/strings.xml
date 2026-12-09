@@ -354,4 +354,6 @@
     <string name="own_site_domains">النطاقات</string>
     <string name="own_site_domains_hint">واحد في كل سطر أو مفصولة بمسافات؛ وتشمل النطاقات الفرعية. تُستخدم الأولى لاختبار الاستراتيجيات.</string>
     <string name="own_site_delete">حذف</string>
+    <string name="lab_use_for_site">استخدام لـ %1$s</string>
+    <string name="lab_site_group_hint">اختُبرت %1$d استراتيجية · اضغط لرؤيتها كلها</string>
 </resources>

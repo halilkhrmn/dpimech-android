@@ -343,4 +343,6 @@
     <string name="own_site_domains">Domains</string>
     <string name="own_site_domains_hint">One per line or separated by spaces; subdomains are included. The first ones are used to test strategies.</string>
     <string name="own_site_delete">Delete</string>
+    <string name="lab_use_for_site">Use for %1$s</string>
+    <string name="lab_site_group_hint">%1$d strategies tested · tap to see them all</string>
 </resources>

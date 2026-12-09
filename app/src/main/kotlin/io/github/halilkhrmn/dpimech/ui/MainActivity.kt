@@ -278,6 +278,7 @@ class MainActivity : AppCompatActivity() {
                 listState = lists.lab,
                 onStartEachSite = { packs, domains, chosen -> app.lab.start(packs, domains, chosen, saved.selected?.id, perSite = true) },
                 onUseSites = { sites, packs, domains -> useSiteResults(sites, packs, domains, onEdit) },
+                onUseSite = { site, result, packs, domains -> useOneSite(site, result, packs, domains, onEdit) },
                 onCancel = app.lab::cancel,
                 onUse = { result, packs, domains, start -> useLabResult(result, packs, domains, start, network?.networkKey ?: lab.isp?.networkKey, onEdit) },
                 onBack = null,
@@ -396,6 +397,26 @@ class MainActivity : AppCompatActivity() {
             current == null -> onEdit(updated.id)
             EngineState.flow.value is EngineState.Running -> turnOn(updated)
         }
+    }
+
+    /**
+     * "Use for <site>" (#52): only that site's strategy changes; the profile's own strategy and the
+     * other sites stay. With no profile yet, a new one is made as for all sites.
+     */
+    private fun useOneSite(site: String, result: LabResult, packs: List<String>, domains: List<String>, onEdit: (String) -> Unit) {
+        val s = result.strategy ?: return
+        val entry = StrategyEntry(s.name, s.args)
+        val current = app.profiles.saved.value.selected
+            ?: return useSiteResults(listOf(io.github.halilkhrmn.dpimech.core.SiteBest(site, result)), packs, domains, onEdit)
+        val updated = current.copy(
+            packs = (current.packs + packs.filter { it == site }).distinct(),
+            extraDomains = (current.extraDomains + domains.filter { it == site }).distinct(),
+            perSite = true,
+            siteStrategies = current.siteStrategies + (site to entry),
+        )
+        app.profiles.save(updated)
+        EngineLog.add("strategy for $site in \"${updated.name}\": ${entry.name}")
+        if (EngineState.flow.value is EngineState.Running) turnOn(updated)
     }
 
     private fun profileFromWizard(choice: WizardChoice, country: String?, networkKey: String?): Profile {

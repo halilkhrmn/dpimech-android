@@ -67,6 +67,16 @@
 
 ## Work log
 
+### 2026-12-09 — Each-site Lab: every site's full result list (#52)
+
+- Done: "Each site separately" keeps every site's tested strategies (best 20, also in the history);
+  the Lab shows one collapsible group per site with all its results and a "Use for <site>" button
+  that changes only that site's strategy in the profile (the reporter's #24 vs #14 case: same
+  score, only one plays YouTube video).
+- Verified: `LabHistoryTest.eachSiteRunsKeepEverySitesResults`; render `lab_each_site_groups_tr`;
+  core + app tests, app and engine lint.
+- Open/next: reporter tries the CI debug APK; then 0.9.0.
+
 ### 2026-12-09 — Own sites, own DoT and plain DNS, small #52 fixes
 - From the reporter's next messages on #52.
 - Done (DECISIONS #39): `OwnSite` + `DomainPack.OWN` (core), `OwnSites` (app), the site picker's

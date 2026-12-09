@@ -342,4 +342,6 @@
     <string name="own_site_domains">Alan adları</string>
     <string name="own_site_domains_hint">Her satıra bir tane ya da boşlukla ayırarak; alt alan adları dahildir. İlkleri strateji testinde kullanılır.</string>
     <string name="own_site_delete">Sil</string>
+    <string name="lab_use_for_site">%1$s için kullan</string>
+    <string name="lab_site_group_hint">%1$d strateji denendi · hepsini görmek için dokun</string>
 </resources>

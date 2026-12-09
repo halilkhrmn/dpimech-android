@@ -342,4 +342,6 @@
     <string name="own_site_domains">دامنه‌ها</string>
     <string name="own_site_domains_hint">هر کدام در یک خط یا با فاصله؛ زیردامنه‌ها هم شامل‌اند. نخستین‌ها برای آزمون راهبرد به کار می‌روند.</string>
     <string name="own_site_delete">حذف</string>
+    <string name="lab_use_for_site">استفاده برای %1$s</string>
+    <string name="lab_site_group_hint">%1$d راهبرد آزموده شد · برای دیدن همه بزنید</string>
 </resources>

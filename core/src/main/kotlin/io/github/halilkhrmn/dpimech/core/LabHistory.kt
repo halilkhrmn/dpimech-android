@@ -24,9 +24,13 @@ data class LabRun(
     val best: LabResult? get() = LabResult.best(results)
 }
 
-/** One site's outcome in an "each site separately" run (#52): its best strategy, or none. */
+/**
+ * One site's outcome in an "each site separately" run (#52): its best strategy (or none) and all
+ * its results, best first, so another one can be picked (the best score is not always the one that
+ * also plays video).
+ */
 @Serializable
-data class SiteBest(val site: String, val best: LabResult? = null)
+data class SiteBest(val site: String, val best: LabResult? = null, val results: List<LabResult> = emptyList())
 
 /** The last runs of each profile (by profile id), newest first; kept in one small file. */
 @Serializable
@@ -35,7 +39,10 @@ data class LabHistory(val runs: Map<String, List<LabRun>> = emptyMap()) {
 
     /** Adds [run] for [profileId], keeping the newest [KEEP_RUNS] and the best results of each. */
     fun add(profileId: String, run: LabRun): LabHistory {
-        val trimmed = run.copy(results = run.results.sortedDescending().take(KEEP_RESULTS))
+        val trimmed = run.copy(
+            results = run.results.sortedDescending().take(KEEP_RESULTS),
+            sites = run.sites.map { it.copy(results = it.results.sortedDescending().take(KEEP_RESULTS)) },
+        )
         return copy(runs = runs + (profileId to (listOf(trimmed) + of(profileId)).take(KEEP_RUNS)))
     }
 

@@ -348,4 +348,6 @@
     <string name="own_site_domains">Домены</string>
     <string name="own_site_domains_hint">По одному в строке или через пробел; поддомены включены. Первые используются в тесте стратегий.</string>
     <string name="own_site_delete">Удалить</string>
+    <string name="lab_use_for_site">Использовать для %1$s</string>
+    <string name="lab_site_group_hint">Проверено стратегий: %1$d · нажмите, чтобы увидеть все</string>
 </resources>

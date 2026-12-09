@@ -223,9 +223,11 @@ class LabController(private val context: Context) {
                     cancelled = { cancelled },
                 )
             }.onFailure { EngineLog.add("lab: $site failed: $it") }.getOrNull().orEmpty()
-            val best = LabResult.best(results.filter { it.strategy != null })?.takeIf { it.ok > 0 }
+            val tested = results.filter { it.strategy != null }
+            val best = LabResult.best(tested)?.takeIf { it.ok > 0 }
             EngineLog.add("lab: $site -> ${best?.strategy?.name ?: "nothing worked"}")
-            state.update { it.copy(sites = it.sites + SiteBest(site, best)) }
+            val kept = tested.sortedDescending().take(LabHistory.KEEP_RESULTS)
+            state.update { it.copy(sites = it.sites + SiteBest(site, best, kept)) }
         }
     }
 
