@@ -50,6 +50,9 @@ Android 8.0 ve üstü.
   modunda bütün uygulamaların DNS sorguları Ayarlar'da seçilen DNS sunucusuna gider.
 - **Strateji Laboratuvarı:** stratejileri gerçek sitelerde doğrulama turlarıyla dener ve sağlayıcında
   hangisinin çalıştığını gösterir. Bilinen sağlayıcıların önerileri önce denenir.
+- **Tek profilde birden çok strateji:** Laboratuvar her siteyi ayrı test edebilir; profil sonra her
+  siteye kendi stratejisini uygular. Önceki testler profil başına saklanır. Topluluk listesi
+  varsayılan olarak ByeByeDPI'ın listesinden gelir; ByeDPIManager, kendi adresin ya da bir dosya da seçilebilir.
 - **Ağa göre otomatik strateji:** yeni bir Wi-Fi'da ya da mobil operatörde çalışanı bulur ve hatırlar.
 - Atlatılan uygulamalar için **şifreli DNS (DoH)** (listeden bir sunucu ya da kendi sunucun). İsteğe bağlı **QUIC engeli**, tarayıcıları ve
   YouTube'u atlatmanın çalıştığı TCP'ye geçirir.

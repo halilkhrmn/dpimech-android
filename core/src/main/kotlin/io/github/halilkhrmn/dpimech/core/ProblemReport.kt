@@ -60,6 +60,7 @@ data class ProblemReport(val summary: String, val log: List<String>) {
                     )
                     appendLine("    strategy: ${p.strategy.name}: ${p.strategy.args}")
                     p.perNetwork.forEach { (k, v) -> appendLine("    $k: ${v.name}") }
+                    p.activeSiteStrategies.forEach { (site, v) -> appendLine("    site $site: ${v.name}: ${v.args}") }
                 }
             }.trimEnd()
             return ProblemReport(s, log)

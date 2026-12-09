@@ -97,6 +97,29 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val updated = stringResource(R.string.strategies_updated)
     val failed = stringResource(R.string.strategies_update_failed)
+    fun refreshNow() {
+        if (refreshing) return
+        refreshing = true
+        scope.launch {
+            val errors = onRefreshStrategies()
+            refreshing = false
+            snackbar.showSnackbar(if (errors.isEmpty()) updated else failed + "\n" + errors.joinToString("\n"))
+        }
+    }
+    var pickSource by remember { mutableStateOf(false) }
+    var typeSource by remember { mutableStateOf(false) }
+    // A list file on the phone: kept readable, so "Update" reads it again (#52).
+    val sourceFileLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        uri?.let {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(it, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            onChange { s -> s.copy(communitySource = it.toString()) }
+            refreshNow()
+        }
+    }
 
     Scaffold(
         topBar = { CenterAlignedTopAppBar(title = { Text(stringResource(R.string.tab_settings)) }) },
@@ -176,6 +199,11 @@ fun SettingsScreen(
                 modifier = Modifier.clickable { onChange { it.copy(autoUpdateLists = !it.autoUpdateLists) } },
             )
             ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_community_source)) },
+                supportingContent = { Text(communitySourceLabel(settings.communitySource) + "\n" + stringResource(R.string.settings_community_source_hint)) },
+                modifier = Modifier.clickable { pickSource = true },
+            )
+            ListItem(
                 headlineContent = { Text(stringResource(R.string.strategies_update)) },
                 supportingContent = {
                     Text(
@@ -185,14 +213,7 @@ fun SettingsScreen(
                     )
                 },
                 trailingContent = { if (refreshing) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) },
-                modifier = Modifier.clickable(enabled = !refreshing) {
-                    refreshing = true
-                    scope.launch {
-                        val errors = onRefreshStrategies()
-                        refreshing = false
-                        snackbar.showSnackbar(if (errors.isEmpty()) updated else failed + "\n" + errors.joinToString("\n"))
-                    }
-                },
+                modifier = Modifier.clickable(enabled = !refreshing) { refreshNow() },
             )
             Section(stringResource(R.string.settings_section_notifications))
             ListItem(
@@ -304,6 +325,43 @@ fun SettingsScreen(
             onDismiss = { pickDns = false },
         )
     }
+    if (pickSource) {
+        val current = settings.communitySource
+        ChoiceDialog(
+            title = stringResource(R.string.settings_community_source),
+            options = listOf(
+                io.github.halilkhrmn.dpimech.core.OnlineSource.BYEBYEDPI_ID to communitySourceLabel(io.github.halilkhrmn.dpimech.core.OnlineSource.BYEBYEDPI_ID),
+                io.github.halilkhrmn.dpimech.core.OnlineSource.MANAGER_ID to communitySourceLabel(io.github.halilkhrmn.dpimech.core.OnlineSource.MANAGER_ID),
+                SOURCE_OWN_URL to stringResource(R.string.community_source_custom),
+                SOURCE_FILE to stringResource(R.string.community_source_file),
+            ),
+            selected = when {
+                current.startsWith("https://") -> SOURCE_OWN_URL
+                io.github.halilkhrmn.dpimech.core.OnlineSource.isFile(current) -> SOURCE_FILE
+                else -> current
+            },
+            onPick = { choice ->
+                pickSource = false
+                when (choice) {
+                    SOURCE_OWN_URL -> typeSource = true
+                    SOURCE_FILE -> sourceFileLauncher.launch(arrayOf("text/*", "application/octet-stream"))
+                    else -> if (choice != current) { onChange { it.copy(communitySource = choice) }; refreshNow() }
+                }
+            },
+            onDismiss = { pickSource = false },
+        )
+    }
+    if (typeSource) {
+        AddressDialog(
+            title = stringResource(R.string.community_custom_title),
+            hint = stringResource(R.string.community_custom_hint),
+            invalid = stringResource(R.string.community_custom_invalid),
+            initial = settings.communitySource.takeIf { it.startsWith("https://") }.orEmpty(),
+            check = { io.github.halilkhrmn.dpimech.core.OnlineSource.custom(it)?.url },
+            onDone = { url -> typeSource = false; onChange { it.copy(communitySource = url) }; refreshNow() },
+            onDismiss = { typeSource = false },
+        )
+    }
     if (typeDoh) {
         CustomDohDialog(
             initial = settings.dns.takeIf(AppSettings::isCustomDoh).orEmpty(),
@@ -311,6 +369,58 @@ fun SettingsScreen(
             onDismiss = { typeDoh = false },
         )
     }
+}
+
+/** Choice keys of the community source dialog; the setting then holds the address or file. */
+private const val SOURCE_OWN_URL = "own-url"
+private const val SOURCE_FILE = "file"
+
+/** "ByeByeDPI (github.com/…)", the own address, or "A file on the phone". */
+@Composable
+private fun communitySourceLabel(choice: String): String {
+    val src = io.github.halilkhrmn.dpimech.core.OnlineSource.forChoice(choice)
+    return when {
+        src == null -> stringResource(R.string.community_source_file_label)
+        choice.startsWith("https://") -> stringResource(R.string.community_source_custom_label, choice)
+        choice == io.github.halilkhrmn.dpimech.core.OnlineSource.MANAGER_ID -> "ByeDPIManager (${src.origin})"
+        else -> "ByeByeDPI (${src.origin})"
+    }
+}
+
+/** An address typed by the user, checked as it is typed ([check] gives the cleaned address or null). */
+@Composable
+private fun AddressDialog(
+    title: String,
+    hint: String,
+    invalid: String,
+    initial: String,
+    check: (String) -> String?,
+    onDone: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var text by rememberSaveable { mutableStateOf(initial.ifEmpty { "https://" }) }
+    val value = check(text)
+    val showError = value == null && text.length > "https://".length
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            androidx.compose.material3.OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                isError = showError,
+                supportingText = { Text(if (showError) invalid else hint) },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
+                    autoCorrectEnabled = false,
+                ),
+            )
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(enabled = value != null, onClick = { value?.let(onDone) }) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /** Choice key for "your own DoH server" in the DNS list; the setting then holds the address. */

@@ -18,9 +18,15 @@ data class LabRun(
     val baseline: LabResult? = null,
     /** Best first, at most [LabHistory.KEEP_RESULTS]. */
     val results: List<LabResult> = emptyList(),
+    /** "Each site separately": the best strategy of every site (empty for a normal run). */
+    val sites: List<SiteBest> = emptyList(),
 ) {
     val best: LabResult? get() = LabResult.best(results)
 }
+
+/** One site's outcome in an "each site separately" run (#52): its best strategy, or none. */
+@Serializable
+data class SiteBest(val site: String, val best: LabResult? = null)
 
 /** The last runs of each profile (by profile id), newest first; kept in one small file. */
 @Serializable

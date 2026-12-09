@@ -294,3 +294,21 @@ build runs all 60 community strategies (23 failed before), our `ArgPolicy` accep
 and the ciadpi integration tests (domain filter: `--hosts` per group and the empty last group; Lab
 runs) pass unchanged. F-Droid builds submodules at the pinned commit, so nothing changes there.
 Back to a tag when ByeDPI publishes the next release.
+
+## 38. Several strategies in one profile; the community list's source (2026-12-09)
+Issue #52 asked for both.
+- **A strategy per site:** a profile may give a site (a pack or a typed domain) its own strategy,
+  `Profile.perSite` + `siteStrategies`; everything else keeps the profile's strategy. It needs no
+  second ciadpi: ByeDPI picks, per connection, the first group whose hosts match, so each site's
+  strategy becomes a group limited to that site (`--hosts`, also after each of its own `-A`),
+  separated by `-A n` (a new group without a trigger), and the profile's strategy comes last for
+  all other hosts. Checked with the real ciadpi (`CiadpiIntegrationTest.eachSiteGetsItsOwnStrategy`:
+  two sites, two methods, other hosts untouched). The Lab's "Each site separately" runs a full test
+  per site (about n times as long, said next to the switch) and "Use" saves all of them; the editor
+  shows each site's strategy and lets the user pick or clear one. The automatic strategy and the
+  per-network memory still change only the profile's own strategy.
+- **Community list source:** Settings → "Community list source": ByeByeDPI's list (the new
+  default; same author and licence as ByeDPIManager's, and its first strategies worked better for
+  the reporter), ByeDPIManager's, an own `https://` address or a file on the phone (kept readable,
+  read again by "Update"). The choice is remembered (`AppSettings.communitySource`); the list's
+  origin is shown next to its strategies.

@@ -299,4 +299,25 @@
     <string name="lab_history_network_unknown">شبکه نامعلوم</string>
     <string name="lab_history_show">نمایش نتایج</string>
     <string name="lab_history_hide">پنهان کردن نتایج</string>
+    <string name="settings_community_source">منبع فهرست جامعه</string>
+    <string name="settings_community_source_hint">راهبردهای جامعه در آزمون راهبرد از کجا می‌آیند. همراه فهرست‌ها به‌روز می‌شود.</string>
+    <string name="community_source_custom">نشانی خودتان…</string>
+    <string name="community_source_file">فایلی روی گوشی…</string>
+    <string name="community_source_custom_label">نشانی خودتان (%1$s)</string>
+    <string name="community_source_file_label">فایل روی گوشی</string>
+    <string name="community_custom_title">نشانی فهرست جامعه</string>
+    <string name="community_custom_hint">یک فایل متنی با یک راهبرد ByeDPI در هر خط (https://…)</string>
+    <string name="community_custom_invalid">یک نشانی https:// با نام سرور وارد کنید.</string>
+    <string name="lab_each_site">هر سایت جداگانه</string>
+    <string name="lab_each_site_hint">برای هر یک از %1$d سایت راهبردی پیدا می‌کند تا یک نمایه چند راهبرد داشته باشد. حدود %1$d برابر طول می‌کشد.</string>
+    <string name="lab_each_site_now">در حال آزمون: %1$s</string>
+    <string name="lab_each_site_result">راهبرد هر سایت</string>
+    <string name="lab_each_site_none">هیچ‌کدام کار نکرد (از راهبرد نمایه استفاده می‌شود)</string>
+    <string name="lab_each_site_use">استفاده در «%1$s»</string>
+    <string name="lab_each_site_use_new">استفاده در نمایهٔ تازه</string>
+    <string name="lab_history_each_site">هر سایت جداگانه: %1$d از %2$d پیدا شد</string>
+    <string name="profile_per_site">راهبرد جدا برای هر سایت</string>
+    <string name="profile_per_site_hint">سایت‌های دارای راهبرد خود از آن استفاده می‌کنند؛ بقیه از راهبرد بالا. آن‌ها را در آزمون ← «هر سایت جداگانه» پیدا کنید یا در زیر انتخاب کنید.</string>
+    <string name="profile_per_site_default">راهبرد نمایه</string>
+    <string name="profile_per_site_clear">راهبرد نمایه برای %1$s</string>
 </resources>

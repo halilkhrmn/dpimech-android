@@ -299,4 +299,25 @@
     <string name="lab_history_network_unknown">ağ bilinmiyor</string>
     <string name="lab_history_show">Sonuçları göster</string>
     <string name="lab_history_hide">Sonuçları gizle</string>
+    <string name="settings_community_source">Topluluk listesi kaynağı</string>
+    <string name="settings_community_source_hint">Strateji testindeki topluluk stratejilerinin nereden geldiği. Listelerle birlikte güncellenir.</string>
+    <string name="community_source_custom">Kendi adresin…</string>
+    <string name="community_source_file">Telefondaki bir dosya…</string>
+    <string name="community_source_custom_label">Kendi adres (%1$s)</string>
+    <string name="community_source_file_label">Telefondaki dosya</string>
+    <string name="community_custom_title">Topluluk listesi adresi</string>
+    <string name="community_custom_hint">Her satırda bir ByeDPI stratejisi olan bir metin dosyası (https://…)</string>
+    <string name="community_custom_invalid">Sunucu adı olan bir https:// adresi girin.</string>
+    <string name="lab_each_site">Her siteyi ayrı test et</string>
+    <string name="lab_each_site_hint">%1$d sitenin her biri için strateji bulur; böylece tek profil birden çok strateji kullanabilir. Yaklaşık %1$d kat uzun sürer.</string>
+    <string name="lab_each_site_now">Şimdi test edilen: %1$s</string>
+    <string name="lab_each_site_result">Her site için strateji</string>
+    <string name="lab_each_site_none">hiçbiri çalışmadı (profilin stratejisini kullanır)</string>
+    <string name="lab_each_site_use">\"%1$s\" profilinde kullan</string>
+    <string name="lab_each_site_use_new">Yeni profilde kullan</string>
+    <string name="lab_history_each_site">Her site ayrı: %2$d sitenin %1$d tanesi bulundu</string>
+    <string name="profile_per_site">Her siteye ayrı strateji</string>
+    <string name="profile_per_site_hint">Kendi stratejisi olan siteler onu kullanır; geri kalan her şey yukarıdaki stratejiyi kullanır. Test → \"Her siteyi ayrı test et\" ile bulun ya da aşağıdan seçin.</string>
+    <string name="profile_per_site_default">Profilin stratejisi</string>
+    <string name="profile_per_site_clear">%1$s için profilin stratejisini kullan</string>
 </resources>

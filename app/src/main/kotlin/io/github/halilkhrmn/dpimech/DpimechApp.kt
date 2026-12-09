@@ -93,9 +93,16 @@ class DpimechApp : Application() {
         val last = strategies.lastUpdated.value
         if (last != null && System.currentTimeMillis() - last < LIST_MAX_AGE_MS) return
         scope.launch {
-            val errors = strategies.refresh()
+            val errors = refreshLists()
             EngineLog.add(if (errors.isEmpty()) "strategy lists updated" else "strategy list update failed: ${errors.joinToString("; ")}")
         }
+    }
+
+    /** Downloads the strategy lists, the community list from the chosen source (#52). */
+    suspend fun refreshLists(): List<String> = strategies.refresh(settings.settings.value.communitySource) { uri ->
+        runCatching {
+            contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { it.readBytes().decodeToString() }
+        }.getOrNull()
     }
 
     /** Starts the bypass with the current settings (VPN permission must already be granted). */

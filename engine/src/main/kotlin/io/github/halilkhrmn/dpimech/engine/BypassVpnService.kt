@@ -357,6 +357,22 @@ class BypassVpnService : VpnService() {
         }
     }
 
+    /**
+     * Hosts files for the profile's site strategies (#52), one per site, next to the profile's own.
+     * Empty when the profile has one strategy for everything (or the bypass is off).
+     */
+    private fun siteGroups(p: Profile): List<ByeDpiCommand.SiteGroup> {
+        val sites = p.activeSiteStrategies
+        if (sites.isEmpty()) return emptyList()
+        val lists = File(filesDir, "lists").apply { mkdirs() }
+        val id = p.id.filter { it.isLetterOrDigit() }
+        return sites.mapNotNull { (site, entry) ->
+            val domains = p.siteDomains(site).ifEmpty { return@mapNotNull null }
+            val name = "profile-$id-site-" + site.filter { it.isLetterOrDigit() }.take(40) + ".txt"
+            ByeDpiCommand.SiteGroup(File(lists, name).apply { writeText(Hostlist.body(domains)) }, entry.args)
+        }.also { groups -> if (groups.isNotEmpty()) EngineLog.add("strategies per site: ${sites.entries.joinToString { "${it.key} = ${it.value.name}" }}") }
+    }
+
     private fun buildArgs(p: Profile, entry: StrategyEntry, port: Int, hostlist: File?) = ByeDpiCommand.build(
         ByeDpiCommand.Request(
             // Bypass off (an ad blocker-only profile): no options, ciadpi only relays.
@@ -365,6 +381,7 @@ class BypassVpnService : VpnService() {
             listsDir = File(filesDir, "lists"),
             hostlist = hostlist,
             domainFilter = p.bypass && p.domainFilter && hostlist != null,
+            siteGroups = if (p.bypass) siteGroups(p) else emptyList(),
         ),
     )
 

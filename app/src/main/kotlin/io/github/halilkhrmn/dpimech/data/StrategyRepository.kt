@@ -26,6 +26,8 @@ data class StrategyOption(val entry: StrategyEntry, val source: String, val orig
 class StrategyRepository(dir: File) {
     private val standardCache = File(dir, "strategies.json")
     private val communityCache = File(dir, "community.txt")
+    /** Where [communityCache] came from (shown next to its strategies). */
+    private val communityOrigin = File(dir, "community.origin")
     private val packsCache = File(dir, "domains.json")
     private val state = MutableStateFlow(load())
     val options: StateFlow<List<StrategyOption>> = state.asStateFlow()
@@ -44,13 +46,20 @@ class StrategyRepository(dir: File) {
             ?: StrategyFile.embedded
         val community = communityCache.takeIf { it.exists() }
             ?.let { OnlineSource.parseArgsPerLine(it.readText()) }.orEmpty()
-        val src = OnlineSource.COMMUNITY
+        val origin = runCatching { communityOrigin.readText().trim() }.getOrNull()?.ifEmpty { null } ?: OnlineSource.COMMUNITY.origin
         return standard.byeDpi.map { StrategyOption(it, LabResult.STANDARD_SET) } +
-            community.map { StrategyOption(it, src.label, src.origin) }
+            community.map { StrategyOption(it, OnlineSource.COMMUNITY.label, origin) }
     }
 
-    /** Fetches the lists and the site packs; keeps the old copies when a download fails. Returns failures. */
-    suspend fun refresh(): List<String> = withContext(Dispatchers.IO) {
+    /**
+     * Fetches the lists and the site packs; keeps the old copies when a download fails. Returns
+     * failures. The community list comes from [communitySource] ([OnlineSource.forChoice]); a
+     * picked file is read again through [readFile].
+     */
+    suspend fun refresh(
+        communitySource: String = OnlineSource.BYEBYEDPI_ID,
+        readFile: (String) -> String? = { null },
+    ): List<String> = withContext(Dispatchers.IO) {
         val errors = mutableListOf<String>()
         runCatching {
             val text = download(StrategyFile.URL)
@@ -58,9 +67,15 @@ class StrategyRepository(dir: File) {
             standardCache.writeText(text)
         }.onFailure { errors += "${LabResult.STANDARD_SET}: ${it.message}" }
         runCatching {
-            val text = download(OnlineSource.COMMUNITY.url)
+            val src = OnlineSource.forChoice(communitySource)
+            val text = if (src == null) {
+                readFile(communitySource)?.takeIf { it.length <= MAX_SIZE } ?: throw IOException("the file cannot be read")
+            } else {
+                download(src.url)
+            }
             require(OnlineSource.parseArgsPerLine(text).isNotEmpty()) { "empty list" }
             communityCache.writeText(text)
+            communityOrigin.writeText(src?.origin ?: FILE_ORIGIN)
         }.onFailure { errors += "${OnlineSource.COMMUNITY.label}: ${it.message}" }
         runCatching {
             val text = download(DomainPack.URL)
@@ -97,7 +112,10 @@ class StrategyRepository(dir: File) {
         return out.toByteArray()
     }
 
-    private companion object {
-        const val MAX_SIZE = 512 * 1024
+    companion object {
+        private const val MAX_SIZE = 512 * 1024
+
+        /** Origin shown for a list read from a file on the phone. */
+        const val FILE_ORIGIN = "file"
     }
 }

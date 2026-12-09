@@ -30,6 +30,11 @@ data class AppSettings(
      * when the user runs a test; off means never.
      */
     val providerLookup: Boolean = true,
+    /**
+     * Where the community strategies come from (issue #52): [OnlineSource.BYEBYEDPI_ID],
+     * [OnlineSource.MANAGER_ID], an own `https://` address or a picked file (`content://`).
+     */
+    val communitySource: String = OnlineSource.BYEBYEDPI_ID,
     /** Download the strategy lists when the app starts and the copy is older than a week. */
     val autoUpdateLists: Boolean = true,
     /** Material You: take the colours from the wallpaper (Android 12+). */

@@ -300,4 +300,25 @@
     <string name="lab_history_network_unknown">network unknown</string>
     <string name="lab_history_show">Show the results</string>
     <string name="lab_history_hide">Hide the results</string>
+    <string name="settings_community_source">Community list source</string>
+    <string name="settings_community_source_hint">Where the community strategies of the Strategy test come from. Updated with the lists.</string>
+    <string name="community_source_custom">Your own address…</string>
+    <string name="community_source_file">A file on the phone…</string>
+    <string name="community_source_custom_label">Own address (%1$s)</string>
+    <string name="community_source_file_label">A file on the phone</string>
+    <string name="community_custom_title">Community list address</string>
+    <string name="community_custom_hint">A text file with one ByeDPI strategy per line (https://…)</string>
+    <string name="community_custom_invalid">Enter an https:// address with a server name.</string>
+    <string name="lab_each_site">Each site separately</string>
+    <string name="lab_each_site_hint">Finds a strategy for each of the %1$d sites, so one profile can use several. Takes about %1$d times as long.</string>
+    <string name="lab_each_site_now">Now testing: %1$s</string>
+    <string name="lab_each_site_result">A strategy for each site</string>
+    <string name="lab_each_site_none">nothing worked (uses the profile\'s strategy)</string>
+    <string name="lab_each_site_use">Use them in \"%1$s\"</string>
+    <string name="lab_each_site_use_new">Use them in a new profile</string>
+    <string name="lab_history_each_site">Each site separately: %1$d of %2$d sites found</string>
+    <string name="profile_per_site">A strategy for each site</string>
+    <string name="profile_per_site_hint">Sites with their own strategy use it; everything else uses the strategy above. Find them in Test → \"Each site separately\", or pick one below.</string>
+    <string name="profile_per_site_default">The profile\'s strategy</string>
+    <string name="profile_per_site_clear">Use the profile\'s strategy for %1$s</string>
 </resources>

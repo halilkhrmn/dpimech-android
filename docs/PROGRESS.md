@@ -67,6 +67,19 @@
 
 ## Work log
 
+### 2026-12-09 — Several strategies in one profile; community list source (#52)
+- The reporter confirmed points 1–3 of #52 with the test APK, then asked for these two.
+- Done (DECISIONS #38): `Profile.perSite` / `siteStrategies`, `ByeDpiCommand.SiteGroup` (one ciadpi,
+  a host-limited group per site, profile strategy last), the engine writes a hosts file per site;
+  the Lab's "Each site separately" (progress counts all sites, current site shown) with one card
+  of results and "Use them in <profile>"; history keeps these runs too; the editor's "A strategy
+  for each site" list. Settings → "Community list source" (ByeByeDPI default, ByeDPIManager, own
+  address, file). Problem reports list the site strategies. Strings in five languages; READMEs.
+- Verified: `SiteGroupsTest`, `CommunitySourceTest`, `CiadpiIntegrationTest` (3 tests, real ciadpi:
+  each site its own method, others untouched), all core and app tests, app and engine lint,
+  locally; renders `lab_each_site_tr`, `profile_editor_per_site_tr`, `settings_full_tr`.
+- Next: the owner looks at the renders; then the test APK goes to #52; release after its answer.
+
 ### 2026-12-09 — 0.8.0 prepared
 - Done: versionCode 11, versionName 0.8.0; `changelogs/11.txt` in five languages (≤ 500 bytes);
   About store screenshot 0.8.0. #52 answered with the test APK.

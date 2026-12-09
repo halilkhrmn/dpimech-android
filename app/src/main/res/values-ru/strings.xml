@@ -305,4 +305,25 @@
     <string name="lab_history_network_unknown">сеть неизвестна</string>
     <string name="lab_history_show">Показать результаты</string>
     <string name="lab_history_hide">Скрыть результаты</string>
+    <string name="settings_community_source">Источник списка сообщества</string>
+    <string name="settings_community_source_hint">Откуда берутся стратегии сообщества для теста стратегий. Обновляется вместе со списками.</string>
+    <string name="community_source_custom">Свой адрес…</string>
+    <string name="community_source_file">Файл на телефоне…</string>
+    <string name="community_source_custom_label">Свой адрес (%1$s)</string>
+    <string name="community_source_file_label">Файл на телефоне</string>
+    <string name="community_custom_title">Адрес списка сообщества</string>
+    <string name="community_custom_hint">Текстовый файл, по одной стратегии ByeDPI в строке (https://…)</string>
+    <string name="community_custom_invalid">Введите адрес https:// с именем сервера.</string>
+    <string name="lab_each_site">Каждый сайт отдельно</string>
+    <string name="lab_each_site_hint">Подбирает стратегию для каждого из %1$d сайтов, чтобы один профиль использовал несколько. Займёт примерно в %1$d раза больше времени.</string>
+    <string name="lab_each_site_now">Сейчас проверяется: %1$s</string>
+    <string name="lab_each_site_result">Стратегия для каждого сайта</string>
+    <string name="lab_each_site_none">ничего не подошло (будет стратегия профиля)</string>
+    <string name="lab_each_site_use">Использовать в «%1$s»</string>
+    <string name="lab_each_site_use_new">Использовать в новом профиле</string>
+    <string name="lab_history_each_site">Каждый сайт отдельно: найдено %1$d из %2$d</string>
+    <string name="profile_per_site">Своя стратегия для каждого сайта</string>
+    <string name="profile_per_site_hint">Сайты со своей стратегией используют её, всё остальное — стратегию выше. Подберите их в Тест → «Каждый сайт отдельно» или выберите ниже.</string>
+    <string name="profile_per_site_default">Стратегия профиля</string>
+    <string name="profile_per_site_clear">Стратегия профиля для %1$s</string>
 </resources>

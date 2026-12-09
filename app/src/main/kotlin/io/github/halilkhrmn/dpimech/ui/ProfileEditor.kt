@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -91,6 +92,11 @@ fun ProfileEditor(
     var portText by rememberSaveable { mutableStateOf((initial?.proxyPort ?: Profile.DEFAULT_PROXY_PORT).toString()) }
     var pickStrategy by remember { mutableStateOf(false) }
     var pickApps by remember { mutableStateOf(false) }
+    var perSite by rememberSaveable { mutableStateOf(initial?.perSite ?: false) }
+    // Not saveable (StrategyEntry is no Parcelable): survives everything but a rotation mid-edit.
+    var siteStrategies by remember { mutableStateOf(initial?.siteStrategies.orEmpty()) }
+    /** The site whose strategy is being picked. */
+    var pickSiteFor by remember { mutableStateOf<String?>(null) }
 
     // Same check as at launch, so a bad custom strategy is caught while editing.
     val argsError = ArgPolicy.check(splitArgs(strategyArgs.replace("{sni}", "x").replace("{hostlist}", "/l/h")), listOf(File("/l")))
@@ -210,6 +216,29 @@ fun ProfileEditor(
                 supportingText = argsError?.let { { Text(it) } },
                 modifier = Modifier.fillMaxWidth(),
             )
+            val sites = (packs + domains.mapNotNull(Hostlist::normalize)).distinct()
+            if (sites.size >= 2 || perSite) {
+                SwitchRow(stringResource(R.string.profile_per_site), stringResource(R.string.profile_per_site_hint), perSite) { perSite = it }
+            }
+            if (perSite) {
+                sites.forEach { site ->
+                    val own = siteStrategies[site]
+                    ListItem(
+                        headlineContent = { Text(DomainPack.byId(site)?.label() ?: site) },
+                        supportingContent = { Text(own?.name ?: stringResource(R.string.profile_per_site_default)) },
+                        trailingContent = if (own != null) {
+                            {
+                                IconButton(onClick = { siteStrategies = siteStrategies - site }) {
+                                    Icon(Icons.Default.Close, stringResource(R.string.profile_per_site_clear, DomainPack.byId(site)?.label() ?: site))
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                        modifier = Modifier.clickable { pickSiteFor = site },
+                    )
+                }
+            }
             }
 
             if (!proxy) {
@@ -277,6 +306,8 @@ fun ProfileEditor(
                             adblock = adblock,
                             proxy = proxy,
                             proxyPort = port ?: Profile.DEFAULT_PROXY_PORT,
+                            perSite = perSite,
+                            siteStrategies = siteStrategies,
                             blockLists = blockLists,
                             adAllow = (adAllow + Hostlist.parseInput(allowInput)).distinct(),
                         ),
@@ -293,6 +324,12 @@ fun ProfileEditor(
             strategyArgs = it.entry.args
             pickStrategy = false
         }, onDismiss = { pickStrategy = false })
+    }
+    pickSiteFor?.let { site ->
+        StrategyDialog(strategies, onPick = {
+            siteStrategies = siteStrategies + (site to it.entry)
+            pickSiteFor = null
+        }, onDismiss = { pickSiteFor = null })
     }
     if (pickApps) {
         AppPicker(selected = apps.toSet(), onDone = { apps = it.toList(); pickApps = false })

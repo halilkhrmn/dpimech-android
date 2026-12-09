@@ -168,6 +168,40 @@ class ScreenshotTest {
         shot("lab") { LabScreen(state, emptyList(), listOf("discord"), "Blocked sites", {}, { _, _, _ -> }, {}, { _, _, _, _ -> }, null) }
     }
 
+    /** "Each site separately" (#52): the switch and one strategy per site. */
+    @Test @Config(qualifiers = "+tr-w411dp-h1500dp-xxhdpi") fun labEachSite() {
+        val std = LabResult.STANDARD_SET
+        val state = LabState(
+            finished = true, perSite = true, done = 54, total = 54,
+            sites = listOf(
+                io.github.halilkhrmn.dpimech.core.SiteBest("youtube", LabResult(LabStrategy("TLS record split", "-r 1+s", std), 6, 6, 210, confirmed = true)),
+                io.github.halilkhrmn.dpimech.core.SiteBest("discord", LabResult(LabStrategy("Disorder multi", "-d1 -d3+s -s6+s", std), 4, 4, 180, confirmed = true)),
+                io.github.halilkhrmn.dpimech.core.SiteBest("example.org", null),
+            ),
+        )
+        shot("lab_each_site_tr") {
+            LabScreen(
+                state, emptyList(), listOf("youtube", "discord"), "Engelli siteler", {}, { _, _, _ -> }, {}, { _, _, _, _ -> }, null,
+                initialDomains = listOf("example.org"),
+                onStartEachSite = { _, _, _ -> },
+            )
+        }
+    }
+
+    @Test @Config(qualifiers = "+tr-w411dp-h1700dp-xxhdpi") fun profileEditorPerSite() = shot("profile_editor_per_site_tr") {
+        ProfileEditor(
+            discord.copy(
+                name = "Engelli siteler", packs = listOf("youtube", "discord"), extraDomains = listOf("example.org"),
+                perSite = true, siteStrategies = mapOf("youtube" to StrategyEntry("TLS record split", "-r 1+s"), "discord" to StrategyEntry("Disorder multi", "-d1 -d3+s -s6+s")),
+            ),
+            emptyList(), {}, {}, {},
+        )
+    }
+
+    @Test @Config(qualifiers = "+tr-w411dp-h2400dp-xxhdpi") fun settingsSources() = shot("settings_full_tr") {
+        SettingsScreen(AppSettings(language = "tr"), {}, {}, {}, { emptyList() }, 1_790_000_000_000, {}, {}, PaddingValues())
+    }
+
     /** Earlier runs of the profile under the Lab (issue #52); a tall screen to see them. */
     @Test @Config(qualifiers = "+tr-w411dp-h1500dp-xxhdpi") fun labHistory() {
         val std = LabResult.STANDARD_SET
