@@ -61,6 +61,8 @@ fun SettingsScreen(
     bottomPadding: PaddingValues,
     onExport: (android.net.Uri) -> Boolean = { false },
     onImport: (android.net.Uri) -> Result<Int> = { Result.failure(UnsupportedOperationException()) },
+    /** Kept by the caller, so the place in the list survives a visit to Logs (issue #52). */
+    scroll: androidx.compose.foundation.ScrollState = rememberScrollState(),
 ) {
     val context = LocalContext.current
     var pickLanguage by remember { mutableStateOf(false) }
@@ -102,7 +104,7 @@ fun SettingsScreen(
     ) { padding ->
         Column(
             Modifier.padding(top = padding.calculateTopPadding(), bottom = bottomPadding.calculateBottomPadding())
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scroll),
         ) {
             Section(stringResource(R.string.settings_section_look))
             ListItem(

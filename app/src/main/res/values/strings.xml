@@ -295,4 +295,9 @@
     <string name="home_proxy_copy">Copy the address</string>
     <string name="home_proxy_hint">Set this in the proxy settings of the apps that should get the bypass (e.g. Telegram: Settings → Data and Storage → Proxy). Apps without a proxy setting are not covered.</string>
     <string name="scope_proxy">Proxy 127.0.0.1:%1$d</string>
+    <string name="lab_history_title">Earlier tests for %1$s</string>
+    <string name="lab_history_best">Best: %1$s (%2$d/%3$d)</string>
+    <string name="lab_history_network_unknown">network unknown</string>
+    <string name="lab_history_show">Show the results</string>
+    <string name="lab_history_hide">Hide the results</string>
 </resources>

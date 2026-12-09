@@ -73,6 +73,7 @@ core/     pure Kotlin, no Android: everything that can be unit-tested
                     download in use
   Isp               ISP table from desktop catalog.rs
   Lab, LabRunner    Strategy Lab: scoring (same order as desktop) and the runner
+  LabHistory        the last Lab runs per profile (files/lab-history.json)
   Socks5, SiteCheck SOCKS5 client for ciadpi; "does the site open" HTTPS check
   Watchdog          when to restart ciadpi (exit / failed health probes / give up)
   IspLookup, DnsCheck  provider detection (per-network memory key), DNS blocking check
@@ -101,7 +102,8 @@ app/      Compose UI: bottom bar (Home, Test = Strategy Lab, Settings, About), f
           profile editor (+ AdblockUi: block lists, recently blocked), app picker; QS tile; widget/ (home-screen widget, per-widget profile in
           WidgetConfigActivity); shortcut/ (launcher shortcuts, ShortcutActivity); boot/ (start on boot); lab/ (LabService:
           Lab in a foreground service); repositories (profiles, settings, strategies, Lab)
-native/   Android.mk/Application.mk for ndk-build; byedpi + hev-socks5-tunnel submodules (pinned tags)
+native/   Android.mk/Application.mk for ndk-build; byedpi + hev-socks5-tunnel submodules (pinned:
+          hev to a tag, byedpi to a reviewed commit after v0.17.3, DECISIONS #37)
 art/      logo masters copied from the desktop repository
 fastlane/ store listing (en-US, tr, ru, fa, ar) for F-Droid; images from tools/fastlane-images.py
 blocklists/ catalog.json: the block lists offered for ad blocking (downloaded by the app from GitHub)

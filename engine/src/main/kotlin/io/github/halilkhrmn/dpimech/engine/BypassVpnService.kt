@@ -111,7 +111,7 @@ class BypassVpnService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_STOP -> worker.execute { stopEngine(EngineState.Stopped) }
+            ACTION_STOP -> onWorker("stop") { stopEngine(EngineState.Stopped) }
             ACTION_PING -> if (engine != null) pingNow()
             // Android's always-on VPN (or a restart by the system) starts the service without
             // our extras: turn on the last profile with the last settings.
@@ -140,7 +140,7 @@ class BypassVpnService : VpnService() {
                 encryptDns = intent.getBooleanExtra(EXTRA_DOH, true) || AppSettings.isCustomDoh(dns)
                 blockQuic = intent.getBooleanExtra(EXTRA_BLOCK_QUIC, false)
                 goForeground(p)
-                worker.execute { startEngine(p) }
+                onWorker("start") { startEngine(p) }
             }
         }
         return START_NOT_STICKY
@@ -150,7 +150,20 @@ class BypassVpnService : VpnService() {
         // Another VPN took over or the user turned us off in system settings.
         EngineLog.add("VPN permission revoked (another VPN started or turned off in settings)")
         if (notifyErrors && engine != null) event(getString(R.string.event_revoked))
-        worker.execute { stopEngine(EngineState.Stopped) }
+        onWorker("revoke") { stopEngine(EngineState.Stopped) }
+    }
+
+    /**
+     * Runs [block] on [worker]. Background threads (watchdog, automatic strategy, network
+     * watcher) can finish after the service was destroyed and [worker] shut down; their work is
+     * then dropped and logged instead of crashing the app (issue #48).
+     */
+    private fun onWorker(what: String, block: () -> Unit) {
+        try {
+            worker.execute(block)
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            EngineLog.add("$what: the service has stopped, dropped")
+        }
     }
 
     override fun onDestroy() {
@@ -236,10 +249,10 @@ class BypassVpnService : VpnService() {
                 val (action, reason) = policy.tick(now, current.isAlive) { Socks5.greets(port) }
                 when (action) {
                     Watchdog.Action.NONE -> Unit
-                    Watchdog.Action.RESTART -> worker.execute { restartEngine(current, port, reason) }
+                    Watchdog.Action.RESTART -> onWorker("watchdog restart") { restartEngine(current, port, reason) }
                     Watchdog.Action.GIVE_UP -> {
                         if (notifyErrors) event(getString(R.string.engine_error_gave_up))
-                        worker.execute {
+                        onWorker("watchdog give up") {
                             stopEngine(EngineState.Failed(profile?.id, getString(R.string.engine_error_gave_up)))
                         }
                         return@thread
@@ -370,7 +383,7 @@ class BypassVpnService : VpnService() {
                 .distinctUntilChanged()
                 .collect { (key, known) ->
                     if (key != null) {
-                        worker.execute {
+                        onWorker("network change") {
                             switchStrategyFor(key)
                             maybeAutoStrategy(key, known)
                         }
@@ -380,7 +393,7 @@ class BypassVpnService : VpnService() {
         ipv6Job?.cancel()
         ipv6Job = scope.launch {
             NetworkIdentity.flow.map { it?.hasIpv6 }.distinctUntilChanged().collect { v6 ->
-                if (v6 != null) worker.execute { reopenTunnelFor(v6) }
+                if (v6 != null) onWorker("IPv6 change") { reopenTunnelFor(v6) }
             }
         }
     }
@@ -427,15 +440,22 @@ class BypassVpnService : VpnService() {
                     .run(LabRequest(strategies, probes, repeats = 1), { done, total, _ ->
                         autoProgress = done to total
                         profile?.let { runCatching { goForeground(it, EngineStats.flow.value) } }
-                    }, cancelled = { stopping })
+                    // Another profile (or none) took over: this test is for p only (issue #48).
+                    }, cancelled = { stopping || profile?.id != p.id })
             }.onFailure { EngineLog.add("automatic strategy failed: $it") }.getOrNull()
             autoProgress = null
-            worker.execute {
+            onWorker("automatic strategy result") {
+                if (profile?.id != p.id) {
+                    // Its strategy would otherwise be saved into the profile that runs now.
+                    EngineLog.add("automatic strategy: \"${p.name}\" is no longer running, result dropped")
+                    autoTested.remove(networkKey)
+                    return@onWorker
+                }
                 setAutoTesting(false)
                 profile?.let { runCatching { goForeground(it, EngineStats.flow.value) } }
                 val best = results?.let(LabResult::best)?.takeIf { it.confirmed } ?: run {
                     EngineLog.add("automatic strategy: nothing reliable found for $networkKey")
-                    return@execute
+                    return@onWorker
                 }
                 val s = best.strategy!!
                 val entry = StrategyEntry(s.name, s.args)

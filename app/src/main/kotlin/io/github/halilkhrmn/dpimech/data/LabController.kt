@@ -2,6 +2,8 @@ package io.github.halilkhrmn.dpimech.data
 
 import android.content.Context
 import io.github.halilkhrmn.dpimech.core.DnsCheck
+import io.github.halilkhrmn.dpimech.core.LabHistory
+import io.github.halilkhrmn.dpimech.core.LabRun
 import io.github.halilkhrmn.dpimech.core.DomainPack
 import io.github.halilkhrmn.dpimech.DpimechApp
 import io.github.halilkhrmn.dpimech.core.AppSettings
@@ -54,6 +56,23 @@ class LabController(private val context: Context) {
     @Volatile
     private var cancelled = false
 
+    private val historyFile = File(context.filesDir, "lab-history.json")
+    private val historyState = MutableStateFlow(LabHistory.decode(runCatching { historyFile.readText() }.getOrNull()))
+
+    /** Finished runs per profile (issue #52), kept across app restarts. */
+    val history: StateFlow<LabHistory> = historyState.asStateFlow()
+
+    /** Drops the runs of deleted profiles. */
+    fun keepHistoryOf(profileIds: Set<String>) {
+        val kept = historyState.value.only(profileIds)
+        if (kept != historyState.value) saveHistory(kept)
+    }
+
+    private fun saveHistory(h: LabHistory) {
+        historyState.value = h
+        runCatching { historyFile.writeText(h.encode()) }.onFailure { EngineLog.add("lab history not saved: $it") }
+    }
+
     private val quickState = MutableStateFlow(QuickState())
     val quick: StateFlow<QuickState> = quickState.asStateFlow()
 
@@ -83,8 +102,11 @@ class LabController(private val context: Context) {
         }
     }
 
-    /** Tests [options] on the probe hosts of [packs] plus [domains] typed in by hand. */
-    fun start(packs: List<DomainPack>, domains: List<String>, options: List<StrategyOption>) {
+    /**
+     * Tests [options] on the probe hosts of [packs] plus [domains] typed in by hand. A finished run
+     * is kept in [history] under [profileId] (the profile the Lab is used for), if there is one.
+     */
+    fun start(packs: List<DomainPack>, domains: List<String>, options: List<StrategyOption>, profileId: String? = null) {
         if (state.value.running) return
         cancelled = false
         val strategies = IspLookup.markRecommended(
@@ -107,6 +129,22 @@ class LabController(private val context: Context) {
                     cancelled = { cancelled },
                 )
                 state.update { it.copy(running = false, finished = !cancelled) }
+                val done = state.value
+                if (profileId != null && !cancelled && done.results.isNotEmpty()) {
+                    saveHistory(
+                        historyState.value.add(
+                            profileId,
+                            LabRun(
+                                time = System.currentTimeMillis(),
+                                network = done.isp?.networkKey ?: NetworkIdentity.flow.value?.networkKey,
+                                packs = packs.map { it.id },
+                                domains = domains,
+                                baseline = done.baseline,
+                                results = done.results,
+                            ),
+                        ),
+                    )
+                }
             } catch (e: Exception) {
                 EngineLog.add("lab failed: $e")
                 state.update { it.copy(running = false, error = e.message ?: e.toString()) }

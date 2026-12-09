@@ -96,6 +96,13 @@ class MainActivity : AppCompatActivity() {
                 var editing by rememberSaveable { mutableStateOf<String?>(null) }
                 var wizard by rememberSaveable { mutableStateOf(!settings.wizardDone && saved.profiles.isEmpty()) }
                 var logs by rememberSaveable { mutableStateOf(false) }
+                // The lists' places are kept here, above the screens: Logs, the editor or the wizard
+                // replace the tabs, and each tab would otherwise start at the top again (#52).
+                val lists = Lists(
+                    home = androidx.compose.foundation.lazy.rememberLazyListState(),
+                    lab = androidx.compose.foundation.lazy.rememberLazyListState(),
+                    settings = androidx.compose.foundation.rememberScrollState(),
+                )
                 var blocked by rememberSaveable { mutableStateOf(false) }
                 var report by remember { mutableStateOf<ProblemReport?>(null) }
                 val logLines by EngineLog.flow.collectAsStateWithLifecycle()
@@ -178,7 +185,11 @@ class MainActivity : AppCompatActivity() {
                             // Changes to the running profile apply at once.
                             if ((engine as? EngineState.Running)?.profileId == p.id) turnOn(p)
                         },
-                        onDelete = { app.profiles.remove(it); editing = null },
+                        onDelete = {
+                            app.profiles.remove(it)
+                            app.lab.keepHistoryOf(app.profiles.saved.value.profiles.map { p -> p.id }.toSet())
+                            editing = null
+                        },
                         onBack = { editing = null },
                     )
                     else -> Scaffold(
@@ -197,7 +208,7 @@ class MainActivity : AppCompatActivity() {
                     ) { padding ->
                         Content(
                             tab, padding, onEdit = { editing = it }, onWizard = { wizard = true }, onLogs = { logs = true },
-                            onReport = openReport, onBlocked = { blocked = true },
+                            onReport = openReport, onBlocked = { blocked = true }, lists = lists,
                         )
                     }
                 }
@@ -214,7 +225,9 @@ class MainActivity : AppCompatActivity() {
         onLogs: () -> Unit,
         onReport: () -> Unit,
         onBlocked: () -> Unit,
+        lists: Lists,
     ) {
+        val labHistory by app.lab.history.collectAsStateWithLifecycle()
         val saved by app.profiles.saved.collectAsStateWithLifecycle()
         val engine by EngineState.flow.collectAsStateWithLifecycle()
         val strategies by app.strategies.options.collectAsStateWithLifecycle()
@@ -246,6 +259,7 @@ class MainActivity : AppCompatActivity() {
                 blockQuic = settings.blockQuic,
                 onPing = { BypassVpnService.ping(this) },
                 onBlocked = onBlocked,
+                listState = lists.home,
             )
             Tab.TEST -> LabScreen(
                 state = lab,
@@ -255,7 +269,13 @@ class MainActivity : AppCompatActivity() {
                 providerLookup = settings.providerLookup,
                 targetProfile = saved.selected?.name,
                 onDetectIsp = app.lab::detectIsp,
-                onStart = app.lab::start,
+                onStart = { packs, domains, chosen -> app.lab.start(packs, domains, chosen, saved.selected?.id) },
+                history = labHistory.of(saved.selected?.id),
+                onUseFromRun = { result, run ->
+                    // The run's own sites, and the network it was tested on for the per-network memory.
+                    useLabResult(result, run.packs, run.domains, false, run.network ?: network?.networkKey, onEdit)
+                },
+                listState = lists.lab,
                 onCancel = app.lab::cancel,
                 onUse = { result, packs, domains, start -> useLabResult(result, packs, domains, start, network?.networkKey ?: lab.isp?.networkKey, onEdit) },
                 onBack = null,
@@ -291,6 +311,7 @@ class MainActivity : AppCompatActivity() {
                 onLogs = onLogs,
                 onReport = onReport,
                 bottomPadding = padding,
+                scroll = lists.settings,
             )
             Tab.ABOUT -> AboutScreen(
                 versionName = versionName(),
@@ -449,3 +470,10 @@ class MainActivity : AppCompatActivity() {
 }
 
 fun EngineState.isActive() = this is EngineState.Running || this is EngineState.Starting
+
+/** Scroll positions of the tabs, kept while other screens are shown. */
+class Lists(
+    val home: androidx.compose.foundation.lazy.LazyListState,
+    val lab: androidx.compose.foundation.lazy.LazyListState,
+    val settings: androidx.compose.foundation.ScrollState,
+)

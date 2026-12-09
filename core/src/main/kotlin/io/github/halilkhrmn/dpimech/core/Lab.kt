@@ -1,6 +1,9 @@
 package io.github.halilkhrmn.dpimech.core
 
+import kotlinx.serialization.Serializable
+
 /** A strategy offered to the Strategy Lab. */
+@Serializable
 data class LabStrategy(
     val name: String,
     val args: String,
@@ -12,6 +15,7 @@ data class LabStrategy(
     val recommended: Boolean = false,
 )
 
+@Serializable
 data class LabResult(
     /** `null` is the baseline run without any bypass. */
     val strategy: LabStrategy?,

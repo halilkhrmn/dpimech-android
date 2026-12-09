@@ -1,0 +1,1 @@
+Newer ByeDPI: the community strategies that stopped at start (-A …,c) now run. The Strategy Lab keeps its last runs per profile, to look at and use later. Home, Test and Settings keep their scroll place. Fixed a crash when switching profiles during the automatic strategy test, and its result can no longer land in another profile.

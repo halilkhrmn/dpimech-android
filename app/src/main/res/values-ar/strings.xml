@@ -306,4 +306,9 @@
     <string name="home_proxy_copy">نسخ العنوان</string>
     <string name="home_proxy_hint">أدخل هذا في إعدادات الوكيل للتطبيقات التي تحتاج التجاوز (مثلًا تيليغرام: الإعدادات ← البيانات والتخزين ← الوكيل). لا تُشمل التطبيقات التي ليس فيها إعداد وكيل.</string>
     <string name="scope_proxy">وكيل 127.0.0.1:%1$d</string>
+    <string name="lab_history_title">الاختبارات السابقة لـ %1$s</string>
+    <string name="lab_history_best">الأفضل: %1$s (%2$d/%3$d)</string>
+    <string name="lab_history_network_unknown">الشبكة غير معروفة</string>
+    <string name="lab_history_show">عرض النتائج</string>
+    <string name="lab_history_hide">إخفاء النتائج</string>
 </resources>

@@ -5,7 +5,7 @@
 - [x] **Phase 1 — Core:** native build, VpnService, profiles, per-app bypass, hostlist, strategy list, QS tile
   - [x] Gradle skeleton (core / engine / app), version catalog, wrapper, CI workflow
   - [x] `core`: strategy file, argument policy, ciadpi command, packs, ISP table, Lab scoring, profiles
-  - [x] Native: byedpi v0.17.3 + hev-socks5-tunnel 2.18.0 submodules, ndk-build for 4 ABIs
+  - [x] Native: byedpi (v0.17.3, since 2026-12-09 commit 97bdf6b) + hev-socks5-tunnel 2.18.0 submodules, ndk-build for 4 ABIs
   - [x] Linux tests: real ciadpi (domain filter), TUN end-to-end (CI)
   - [x] `engine`: VpnService, ciadpi process, hev JNI, foreground notification with stop
   - [x] `app`: home, profile editor (packs, domains, strategy, apps, domain filter), app picker
@@ -56,7 +56,9 @@
     retries on Maven Central's 429; released 2026-11-27
   - [x] v0.6.2 (versionCode 9): "System DNS" keeps away from Cloudflare in the Lab too, no DoH
     counts with it (#42); released 2026-11-28
-  - [ ] v0.7.0 (versionCode 10): proxy mode per profile (#45); prepared 2026-12-04, tag after the merge
+  - [x] v0.7.0 (versionCode 10): proxy mode per profile (#45); released 2026-12-04
+  - [ ] v0.8.0 (versionCode 11): ByeDPI after v0.17.3 (community strategies), Lab history per
+    profile, kept scroll places (#52), automatic strategy fix (#48); prepared 2026-12-09
   - [ ] IzzyOnDroid request (decide on the AI policy first, docs/IZZYONDROID.md)
   - [x] F-Droid metadata draft (`docs/fdroid/`), linted, F-Droid-style build checked
   - [x] F-Droid merge request: fdroiddata!50840, pipeline green, reproducible build verified;
@@ -65,11 +67,47 @@
 
 ## Work log
 
+### 2026-12-09 — 0.8.0 prepared
+- Done: versionCode 11, versionName 0.8.0; `changelogs/11.txt` in five languages (≤ 500 bytes);
+  About store screenshot 0.8.0. #52 answered with the test APK.
+- Next: merge, tag `v0.8.0`.
+
+### 2026-12-09 — Community strategies start again; Lab history; scroll places (#52)
+- #52 (semek123), from Russia:
+  - Done (DECISIONS #37): byedpi submodule → 97bdf6b. Before the move: host ciadpi starts all 60
+    community strategies (23 stopped with `invalid value: -A t,r,s,c` on v0.17.3), `ArgPolicy`
+    accepts all of them, and `CiadpiIntegrationTest` and `LabIntegrationTest` pass with it.
+  - Done: the Lab keeps its finished runs per profile (`LabHistory`, `files/lab-history.json`,
+    the last 5 runs with their 20 best results). They are listed under the Lab as "Earlier tests
+    for <profile>" (time, network, best); a tap shows the results, and "Use" applies them with the
+    run's sites and network. Deleted profiles' runs are dropped.
+  - Done: Home, Test and Settings keep their scroll place when Logs, the editor or the wizard is
+    opened and closed (the states live in `MainActivity`).
+  - Answered: one strategy per profile, chosen for all its sites (asked in point 4).
+- #49 answered (asked what does not work; update to 0.7.0); #50, #51 were closed as duplicates
+  (#50 has unrelated TikTok links). #48 is closed; its fix (2026-12-05) ships with this release.
+- Verified: core tests with the real ciadpi (`CIADPI=…`), `LabHistoryTest`, app unit tests and
+  renders (new `lab_history_tr`), app and engine lint, locally; CI.
+
+### 2026-12-05 — Automatic strategy after a profile switch (#48)
+- Why: #48 (with steps and a stack trace): switching profiles while the automatic strategy was
+  testing crashed the app with `RejectedExecutionException` when the new profile failed to start
+  and the service shut its worker down; the test thread then handed its result to a dead executor.
+  Looking at it: the old profile's test was not cancelled by a switch either, so its strategy could
+  be saved into the profile that runs next.
+- Done: background threads (watchdog, automatic strategy, network and IPv6 watchers) and the start,
+  stop and revoke paths hand work to the worker through `onWorker`, which drops and logs it after
+  the service stopped. The automatic strategy is cancelled when another profile (or none) runs and
+  applies its result only to the profile it tested.
+- Verified: engine compiled, engine lint clean locally; CI. Not reproduced on a phone.
+- Open: the reporter's other profile exited with 255 at start; asked for its strategy or a report.
+
 ### 2026-12-04 — 0.7.0 prepared
 - Done: versionCode 10, versionName 0.7.0; `changelogs/10.txt` in five languages (≤ 500 bytes); the
   store descriptions list proxy mode (all under 4000 characters); About store screenshot 0.7.0.
   The test APK went to #45; the owner chose to release without waiting for its reporter.
-- Next: merge, tag `v0.7.0`.
+- Released: #47 merged (7f2b8b1, with main's donations change merged in; proxy mode became
+  DECISIONS #36), tag v0.7.0; release workflow run 47428778885 built the signed APKs.
 
 ### 2026-12-04 — Proxy mode (#45)
 - Done (DECISIONS #36): `Profile.proxy` / `proxyPort`; the engine skips the VPN and the packet
