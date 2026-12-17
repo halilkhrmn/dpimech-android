@@ -33,4 +33,13 @@ class ProblemReportTest {
         assertTrue(r.log.first() !in body, "oldest dropped")
         assertTrue(url.startsWith("https://github.com/halilkhrmn/dpimech-android/issues/new?title=Problem&body="))
     }
+
+    @Test
+    fun oneHugeLineDoesNotEmptyTheLog() {
+        val r = report(5).let { it.copy(log = it.log + ("08:00:09 ciadpi " + "é".repeat(5000))) }
+        val body = URLDecoder.decode(r.issueUrl("Problem").substringAfter("&body="), "UTF-8")
+        assertTrue(r.log[4] in body, "other lines kept")
+        assertTrue("08:00:09 ciadpi é" in body, "long line kept, cut")
+        assertTrue(r.log.last() in r.fullText, "full text keeps it whole")
+    }
 }

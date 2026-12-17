@@ -88,6 +88,7 @@ core/     pure Kotlin, no Android: everything that can be unit-tested
   Ping              average connect+TLS time of the profile's sites through ciadpi
   QuickCheck        one site, directly and through a short-lived ciadpi (Test tab)
   ProfileBackup     profiles to/from a file (Settings → Backup)
+  Automation        START / STOP / TOGGLE from other apps (Key Mapper, Tasker): what to do
   CrashRecord, LogFile  previous run's end (last log lines, stack trace) for the next report
   Adblock           BlockList, BlockListCatalog (reads blocklists/catalog.json), list parser (hosts / domains / ||adblock^), DomainSet
                     (packed sorted names), DnsBlocker, DnsBlockAnswer (empty answers)
@@ -102,7 +103,7 @@ engine/   Android library: BypassVpnService (+ watchdog, network changes, stats)
           AndroidEngineLauncher (Lab)
 app/      Compose UI: bottom bar (Home, Test = Strategy Lab, Settings, About), first-start wizard,
           profile editor (+ AdblockUi: block lists, recently blocked), app picker; QS tile; widget/ (home-screen widget, per-widget profile in
-          WidgetConfigActivity); shortcut/ (launcher shortcuts, ShortcutActivity); boot/ (start on boot); lab/ (LabService:
+          WidgetConfigActivity); shortcut/ (launcher shortcuts, ShortcutActivity); automation/ (AutomationActivity: other apps' START / STOP / TOGGLE); boot/ (start on boot); lab/ (LabService:
           Lab in a foreground service); repositories (profiles, settings, strategies, Lab)
 native/   Android.mk/Application.mk for ndk-build; byedpi + hev-socks5-tunnel submodules (pinned:
           hev to a tag, byedpi to a reviewed commit after v0.17.3, DECISIONS #37)

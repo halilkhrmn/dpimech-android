@@ -67,6 +67,16 @@
 
 ## Work log
 
+### 2026-12-17 — Control from other apps (#55); full log in issue reports (#56)
+
+- Done: `AutomationActivity` with START / STOP / TOGGLE actions and an optional `profile` extra,
+  behind a new Settings switch (off by default); README section "Automation" in five languages;
+  DECISIONS #40. Issue links cut very long log lines, so one of them cannot empty the log (#56).
+  #49 closed (no answer); #56 asked for details.
+- Verified: `AutomationTest`, `ProblemReportTest.oneHugeLineDoesNotEmptyTheLog`; Settings renders;
+  core + app tests, app and engine lint.
+- Open/next: #55 reporter tries the CI debug APK; then a release.
+
 ### 2026-12-09 — 0.9.0 released
 
 - Done: versionCode 12 / 0.9.0 (0.8.0 was not published, so 0.9.0 carries it too); changelog 12 and a

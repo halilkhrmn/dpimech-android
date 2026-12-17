@@ -126,8 +126,8 @@ class ScreenshotTest {
         )
     }
 
-    @Test @Config(qualifiers = "w411dp-h2200dp-xxhdpi") fun settingsFull() = shot("settings_full") {
-        SettingsScreen(AppSettings(), {}, {}, {}, onRefreshStrategies = { emptyList() }, lastUpdated = null, onLogs = {}, onReport = {}, bottomPadding = PaddingValues())
+    @Test @Config(qualifiers = "w411dp-h2700dp-xxhdpi") fun settingsFull() = shot("settings_full") {
+        SettingsScreen(AppSettings(allowAutomation = true), {}, {}, {}, onRefreshStrategies = { emptyList() }, lastUpdated = null, onLogs = {}, onReport = {}, bottomPadding = PaddingValues())
     }
 
     @Test fun about() = shot("about") { AboutScreen("0.1.0", {}, {}, PaddingValues()) }
@@ -232,7 +232,7 @@ class ScreenshotTest {
         )
     }
 
-    @Test @Config(qualifiers = "+tr-w411dp-h2400dp-xxhdpi") fun settingsSources() = shot("settings_full_tr") {
+    @Test @Config(qualifiers = "+tr-w411dp-h2700dp-xxhdpi") fun settingsSources() = shot("settings_full_tr") {
         SettingsScreen(AppSettings(language = "tr"), {}, {}, {}, { emptyList() }, 1_790_000_000_000, {}, {}, PaddingValues())
     }
 

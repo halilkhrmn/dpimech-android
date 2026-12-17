@@ -43,6 +43,8 @@ data class AppSettings(
     val notifyStrategy: Boolean = true,
     /** Notify when the bypass stops on its own (engine kept failing, VPN taken over). */
     val notifyErrors: Boolean = true,
+    /** Other apps (Key Mapper, Tasker…) may turn the bypass on and off ([Automation]); off by default. */
+    val allowAutomation: Boolean = false,
     /** The first-start wizard was finished or skipped. */
     val wizardDone: Boolean = false,
 ) {

@@ -101,6 +101,19 @@ ByeDPI عبر [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel).
 
 لا تحليلات، ولا تقارير أعطال، ولا إعلانات.
 
+### الأتمتة (Key Mapper وTasker…)
+
+يمكن للتطبيقات الأخرى تشغيل DPIMech وإيقافه إذا سمحت بذلك في **الإعدادات ← السماح للتطبيقات الأخرى بالتشغيل والإيقاف** (متوقف افتراضيًا؛ وعندها تُتجاهل هذه الطلبات). تبدأ هذه التطبيقات **activity** (وليس broadcast: لا يسمح Android 12+ بتشغيل VPN من broadcast)، مثل «Send intent» في Key Mapper بهدف *Activity*:
+
+```
+Action:  io.github.halilkhrmn.dpimech.action.START   (or .STOP, .TOGGLE)
+Package: io.github.halilkhrmn.dpimech
+Class:   io.github.halilkhrmn.dpimech.automation.AutomationActivity
+Extra:   profile = <profile name>   (optional; String)
+```
+
+يشغّل START الملف المسمّى (أو المحدد)، ويوقف STOP التجاوز، ويبدّل TOGGLE بينهما. يجب منح إذن VPN مرة واحدة في التطبيق.
+
 ## البناء
 
 تحتاج JDK 17 أو أحدث، وAndroid SDK (المنصة 37) وNDK 29. انسخ المستودع مع الوحدات الفرعية:

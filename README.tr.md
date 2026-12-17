@@ -107,6 +107,19 @@ yakalamak için kullanır. Trafiği [hev-socks5-tunnel](https://github.com/heihe
 
 Analitik yok, hata raporu gönderimi yok, reklam yok.
 
+### Otomasyon (Key Mapper, Tasker…)
+
+**Ayarlar → Diğer uygulamalar açıp kapatabilsin** açıkken (varsayılan kapalı; kapalıyken bu istekler yok sayılır) diğer uygulamalar DPIMech'i açıp kapatabilir. Bir **activity** başlatırlar (broadcast değil: Android 12+ broadcast ile VPN başlatmaya izin vermiyor), ör. Key Mapper'da "Send intent", hedef *Activity*:
+
+```
+Action:  io.github.halilkhrmn.dpimech.action.START   (or .STOP, .TOGGLE)
+Package: io.github.halilkhrmn.dpimech
+Class:   io.github.halilkhrmn.dpimech.automation.AutomationActivity
+Extra:   profile = <profile name>   (optional; String)
+```
+
+START adı verilen (ya da seçili) profili açar, STOP atlatmayı kapatır, TOGGLE değiştirir. VPN izninin uygulamada bir kez verilmiş olması gerekir.
+
 ## Derleme
 
 JDK 17+, Android SDK (platform 37) ve NDK 29 gerekir. Alt modüllerle birlikte klonla:

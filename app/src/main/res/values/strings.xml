@@ -345,4 +345,9 @@
     <string name="own_site_delete">Delete</string>
     <string name="lab_use_for_site">Use for %1$s</string>
     <string name="lab_site_group_hint">%1$d strategies tested · tap to see them all</string>
+    <string name="settings_automation">Allow other apps to turn it on and off</string>
+    <string name="settings_automation_hint">Key Mapper, Tasker and similar apps can start an activity with %1$s (extra “profile”: a profile name, optional). Off: such requests are ignored.</string>
+    <string name="automation_off">Control from other apps is off. Turn it on in DPIMech: Settings → Allow other apps to turn it on and off.</string>
+    <string name="automation_no_profile">DPIMech: no profile named “%1$s”</string>
+    <string name="automation_no_profiles">DPIMech: no profile yet</string>
 </resources>

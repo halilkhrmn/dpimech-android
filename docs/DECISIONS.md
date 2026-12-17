@@ -326,3 +326,15 @@ Issue #52 asked for both.
 - **Small ones:** with per-site strategies the profile's own strategy is titled "for the other sites",
   and "Each site separately" also sets it (the best of the tested ones); the Settings message sits
   above the bottom bar; an unreadable community list file says so in the user's language.
+
+## 40. Control from other apps through an activity, off by default (2026-12-17)
+
+Issue #55 asks for intents to turn DPIMech on, off or toggle it (Key Mapper, Tasker). An exported
+`AutomationActivity` (invisible, like the shortcut one) takes `…action.START`, `STOP` and `TOGGLE`
+with an optional `profile` extra (id or name). An activity, not a broadcast receiver: since
+Android 12 a background broadcast may not start a foreground service, and the VPN is one; an
+activity start may, and Key Mapper, Tasker and MacroDroid can all start one. Exported means any app
+on the phone could call it, so it does nothing unless the user turns on **Allow other apps to turn
+it on and off** in Settings (off by default). Without the VPN permission the main screen opens and
+asks, as for shortcuts. The decision itself is `core/Automation.decide` (unit-tested).
+

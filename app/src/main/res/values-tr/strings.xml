@@ -344,4 +344,9 @@
     <string name="own_site_delete">Sil</string>
     <string name="lab_use_for_site">%1$s için kullan</string>
     <string name="lab_site_group_hint">%1$d strateji denendi · hepsini görmek için dokun</string>
+    <string name="settings_automation">Diğer uygulamalar açıp kapatabilsin</string>
+    <string name="settings_automation_hint">Key Mapper, Tasker ve benzeri uygulamalar %1$s ile bir activity başlatabilir (isteğe bağlı “profile” extra’sı: profil adı). Kapalıyken bu istekler yok sayılır.</string>
+    <string name="automation_off">Diğer uygulamalardan kontrol kapalı. DPIMech’te açın: Ayarlar → Diğer uygulamalar açıp kapatabilsin.</string>
+    <string name="automation_no_profile">DPIMech: “%1$s” adında profil yok</string>
+    <string name="automation_no_profiles">DPIMech: henüz profil yok</string>
 </resources>
