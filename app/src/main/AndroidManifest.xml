@@ -43,6 +43,23 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Key Mapper, Tasker…: turn on / off / toggle (issue #55). Exported, but does nothing
+             unless the user allowed it in Settings. -->
+        <activity
+            android:name=".automation.AutomationActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="io.github.halilkhrmn.dpimech.action.START" />
+                <action android:name="io.github.halilkhrmn.dpimech.action.STOP" />
+                <action android:name="io.github.halilkhrmn.dpimech.action.TOGGLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".widget.WidgetConfigActivity"
             android:excludeFromRecents="true"

@@ -344,4 +344,9 @@
     <string name="own_site_delete">حذف</string>
     <string name="lab_use_for_site">استفاده برای %1$s</string>
     <string name="lab_site_group_hint">%1$d راهبرد آزموده شد · برای دیدن همه بزنید</string>
+    <string name="settings_automation">اجازه به برنامه‌های دیگر برای روشن و خاموش کردن</string>
+    <string name="settings_automation_hint">Key Mapper، Tasker و برنامه‌های مشابه می‌توانند یک activity با %1$s اجرا کنند (extra اختیاری «profile»: نام نمایه). خاموش: این درخواست‌ها نادیده گرفته می‌شوند.</string>
+    <string name="automation_off">کنترل از برنامه‌های دیگر خاموش است. در DPIMech روشنش کنید: تنظیمات ← اجازه به برنامه‌های دیگر برای روشن و خاموش کردن.</string>
+    <string name="automation_no_profile">DPIMech: نمایه‌ای با نام «%1$s» نیست</string>
+    <string name="automation_no_profiles">DPIMech: هنوز نمایه‌ای نیست</string>
 </resources>

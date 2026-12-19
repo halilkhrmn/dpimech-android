@@ -10,11 +10,15 @@ import java.net.URLEncoder
 data class ProblemReport(val summary: String, val log: List<String>) {
     val fullText: String get() = summary + "\n\nLog (newest last):\n" + log.joinToString("\n")
 
-    /** GitHub "new issue" link; trims the oldest log lines until the URL is short enough. */
+    /**
+     * GitHub "new issue" link; trims the oldest log lines until the URL is short enough. Very long
+     * lines are cut first, so one of them cannot push every other line out (an empty log, #56).
+     */
     fun issueUrl(title: String): String {
         val base = "https://github.com/$APP_REPO/issues/new?title=${enc(title)}&body="
-        for (keep in log.size downTo 0) {
-            val body = summary + "\n\nLog (newest last):\n```\n" + log.takeLast(keep).joinToString("\n") + "\n```\n"
+        val lines = log.map { if (it.length > MAX_LINE) it.take(MAX_LINE) + " …" else it }
+        for (keep in lines.size downTo 0) {
+            val body = summary + "\n\nLog (newest last):\n```\n" + lines.takeLast(keep).joinToString("\n") + "\n```\n"
             val url = base + enc(body)
             if (url.length <= MAX_ISSUE_URL) return url
         }
@@ -27,6 +31,9 @@ data class ProblemReport(val summary: String, val log: List<String>) {
 
         /** A GitHub "new issue" link longer than this is rejected. */
         const val MAX_ISSUE_URL = 7_500
+
+        /** Log lines longer than this are cut in the issue link (e-mail keeps them whole). */
+        const val MAX_LINE = 300
 
         private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 

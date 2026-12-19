@@ -350,4 +350,9 @@
     <string name="own_site_delete">Удалить</string>
     <string name="lab_use_for_site">Использовать для %1$s</string>
     <string name="lab_site_group_hint">Проверено стратегий: %1$d · нажмите, чтобы увидеть все</string>
+    <string name="settings_automation">Разрешить другим приложениям включать и выключать</string>
+    <string name="settings_automation_hint">Key Mapper, Tasker и подобные приложения могут запустить activity с %1$s (необязательный extra «profile»: имя профиля). Выключено: такие запросы игнорируются.</string>
+    <string name="automation_off">Управление из других приложений выключено. Включите его в DPIMech: Настройки → Разрешить другим приложениям включать и выключать.</string>
+    <string name="automation_no_profile">DPIMech: нет профиля «%1$s»</string>
+    <string name="automation_no_profiles">DPIMech: профилей пока нет</string>
 </resources>

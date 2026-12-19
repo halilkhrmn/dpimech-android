@@ -67,13 +67,31 @@
 
 ## Work log
 
-### 2026-12-09 — 0.9.0 prepared
+### 2026-12-19 — 0.10.0 prepared
+
+- Done: versionCode 13 / 0.10.0; changelog 13 and a store description note (control from other
+  apps) in five languages; About store image re-rendered.
+- Verified: core + app tests; #55 reporter confirmed START / STOP / TOGGLE with Key Mapper on the
+  debug build.
+- Open/next: merge, tag v0.10.0, check the release workflow.
+
+### 2026-12-17 — Control from other apps (#55); full log in issue reports (#56)
+
+- Done: `AutomationActivity` with START / STOP / TOGGLE actions and an optional `profile` extra,
+  behind a new Settings switch (off by default); README section "Automation" in five languages;
+  DECISIONS #40. Issue links cut very long log lines, so one of them cannot empty the log (#56).
+  #49 closed (no answer); #56 asked for details.
+- Verified: `AutomationTest`, `ProblemReportTest.oneHugeLineDoesNotEmptyTheLog`; Settings renders;
+  core + app tests, app and engine lint.
+- Open/next: #55 reporter tries the CI debug APK; then a release.
+
+### 2026-12-09 — 0.9.0 released
 
 - Done: versionCode 12 / 0.9.0 (0.8.0 was not published, so 0.9.0 carries it too); changelog 12 and a
   store description bullet (several strategies per profile, own sites, own DNS) in five languages;
   About store image re-rendered.
 - Verified: core + app tests; reporter of #52 confirmed the per-site result lists on the debug build.
-- Open/next: merge, tag v0.9.0, check the release workflow.
+- Released: tag v0.9.0 on main; release workflow green, five APKs + SHA256SUMS published.
 
 ### 2026-12-09 — Each-site Lab: every site's full result list (#52)
 

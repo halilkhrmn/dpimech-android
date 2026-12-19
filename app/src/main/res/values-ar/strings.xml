@@ -356,4 +356,9 @@
     <string name="own_site_delete">حذف</string>
     <string name="lab_use_for_site">استخدام لـ %1$s</string>
     <string name="lab_site_group_hint">اختُبرت %1$d استراتيجية · اضغط لرؤيتها كلها</string>
+    <string name="settings_automation">السماح للتطبيقات الأخرى بالتشغيل والإيقاف</string>
+    <string name="settings_automation_hint">يمكن لـ Key Mapper وTasker والتطبيقات المشابهة بدء activity بـ %1$s (extra اختياري «profile»: اسم الملف). عند الإيقاف تُتجاهل هذه الطلبات.</string>
+    <string name="automation_off">التحكم من التطبيقات الأخرى متوقف. شغّله في DPIMech: الإعدادات ← السماح للتطبيقات الأخرى بالتشغيل والإيقاف.</string>
+    <string name="automation_no_profile">DPIMech: لا يوجد ملف باسم «%1$s»</string>
+    <string name="automation_no_profiles">DPIMech: لا توجد ملفات بعد</string>
 </resources>

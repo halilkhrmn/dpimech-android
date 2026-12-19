@@ -105,6 +105,19 @@ DPIMech از `VpnService` اندروید فقط برای گرفتن ترافیک
 
 بدون تحلیل، بدون گزارش خرابی، بدون تبلیغ.
 
+### خودکارسازی (Key Mapper، Tasker…)
+
+اگر در **تنظیمات ← اجازه به برنامه‌های دیگر برای روشن و خاموش کردن** اجازه دهید (پیش‌فرض خاموش؛ در این حالت این درخواست‌ها نادیده گرفته می‌شوند)، برنامه‌های دیگر می‌توانند DPIMech را روشن و خاموش کنند. آن‌ها یک **activity** اجرا می‌کنند (نه broadcast: اندروید ۱۲ به بعد اجازه نمی‌دهد broadcast وی‌پی‌ان را روشن کند)، مثلاً «Send intent» در Key Mapper با هدف *Activity*:
+
+```
+Action:  io.github.halilkhrmn.dpimech.action.START   (or .STOP, .TOGGLE)
+Package: io.github.halilkhrmn.dpimech
+Class:   io.github.halilkhrmn.dpimech.automation.AutomationActivity
+Extra:   profile = <profile name>   (optional; String)
+```
+
+START نمایهٔ نام‌برده (یا انتخاب‌شده) را روشن می‌کند، STOP دور زدن را خاموش می‌کند و TOGGLE جابه‌جا می‌کند. مجوز VPN باید یک بار در برنامه داده شده باشد.
+
 ## ساختن
 
 به JDK 17 یا بالاتر، Android SDK (پلتفرم 37) و NDK 29 نیاز دارید. همراه با زیرماژول‌ها کلون کنید:

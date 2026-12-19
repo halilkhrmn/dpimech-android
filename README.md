@@ -109,6 +109,19 @@ it to ByeDPI through [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tu
 
 No analytics, no crash reporting, no ads.
 
+### Automation (Key Mapper, Tasker…)
+
+Other apps can turn DPIMech on and off once you allow it in **Settings → Allow other apps to turn it on and off** (off by default; while off, such requests are ignored). They start an **activity** (not a broadcast: Android 12+ does not let a broadcast start the VPN), e.g. Key Mapper's "Send intent" with target *Activity*:
+
+```
+Action:  io.github.halilkhrmn.dpimech.action.START   (or .STOP, .TOGGLE)
+Package: io.github.halilkhrmn.dpimech
+Class:   io.github.halilkhrmn.dpimech.automation.AutomationActivity
+Extra:   profile = <profile name>   (optional; String)
+```
+
+START turns the named (or selected) profile on, STOP turns the bypass off, TOGGLE switches. The VPN permission must have been given once in the app.
+
 ## Building
 
 You need JDK 17+, the Android SDK (platform 37) and NDK 29. Clone with submodules:

@@ -281,6 +281,12 @@ fun SettingsScreen(
                 modifier = Modifier.clickable { onChange { it.copy(startOnBoot = !it.startOnBoot) } },
             )
             ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_automation)) },
+                supportingContent = { Text(stringResource(R.string.settings_automation_hint, "io.github.halilkhrmn.dpimech.action.START / STOP / TOGGLE")) },
+                trailingContent = { Switch(settings.allowAutomation, { on -> onChange { it.copy(allowAutomation = on) } }) },
+                modifier = Modifier.clickable { onChange { it.copy(allowAutomation = !it.allowAutomation) } },
+            )
+            ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_always_on)) },
                 supportingContent = { Text(stringResource(R.string.settings_always_on_hint)) },
                 modifier = Modifier.clickable {

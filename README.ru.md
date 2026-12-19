@@ -108,6 +108,19 @@ DPIMech использует `VpnService` Android только для перех
 
 Никакой аналитики, отчётов о сбоях и рекламы.
 
+### Автоматизация (Key Mapper, Tasker…)
+
+Другие приложения могут включать и выключать DPIMech, если это разрешено в **Настройки → Разрешить другим приложениям включать и выключать** (по умолчанию выключено; тогда такие запросы игнорируются). Они запускают **activity** (не broadcast: Android 12+ не даёт запустить VPN из broadcast), например «Send intent» в Key Mapper с целью *Activity*:
+
+```
+Action:  io.github.halilkhrmn.dpimech.action.START   (or .STOP, .TOGGLE)
+Package: io.github.halilkhrmn.dpimech
+Class:   io.github.halilkhrmn.dpimech.automation.AutomationActivity
+Extra:   profile = <profile name>   (optional; String)
+```
+
+START включает указанный (или выбранный) профиль, STOP выключает обход, TOGGLE переключает. Разрешение VPN должно быть выдано в приложении хотя бы раз.
+
 ## Сборка
 
 Нужны JDK 17+, Android SDK (платформа 37) и NDK 29. Клонируйте вместе с подмодулями:
