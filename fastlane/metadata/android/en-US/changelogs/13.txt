@@ -1,0 +1,1 @@
+Control from other apps: Key Mapper, Tasker and similar apps can turn DPIMech on, off or toggle it, optionally with a profile name (Settings → Allow other apps to turn it on and off; off by default). Problem reports keep their log even when one log line is very long.

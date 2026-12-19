@@ -67,6 +67,14 @@
 
 ## Work log
 
+### 2026-12-19 — 0.10.0 prepared
+
+- Done: versionCode 13 / 0.10.0; changelog 13 and a store description note (control from other
+  apps) in five languages; About store image re-rendered.
+- Verified: core + app tests; #55 reporter confirmed START / STOP / TOGGLE with Key Mapper on the
+  debug build.
+- Open/next: merge, tag v0.10.0, check the release workflow.
+
 ### 2026-12-17 — Control from other apps (#55); full log in issue reports (#56)
 
 - Done: `AutomationActivity` with START / STOP / TOGGLE actions and an optional `profile` extra,

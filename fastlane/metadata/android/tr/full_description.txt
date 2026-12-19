@@ -11,7 +11,7 @@
 <li>Profil başına proxy modu: VPN olmadan, proxy ayarı olan uygulamalar için ByeDPI telefonda SOCKS5 proxy (127.0.0.1) olarak çalışır; başka bir VPN uygulamasıyla birlikte kullanılabilir.</li>
 <li>Profil başına reklam ve izleyici engelleme (varsayılan kapalı): AdAway gibi açık engelleme listeleri seç, kendi listeni ekle, izin listesi tut ve neyin engellendiğini gör. DNS ile çalışır, bu yüzden bir profil yalnızca reklam engelleyici de olabilir; içerikle aynı adresten gelen reklamlar (YouTube, Instagram) engellenmez.</li>
 <li>Ana ekranda canlı trafik, sitelerinin ortalama ping'i ve DNS sayıları; bildirim de aynısını gösterir.</li>
-<li>Widget'lar (istersen her profile bir tane), profili açıp uygulamasını başlatan kısayollar, Hızlı Ayarlar kutucuğu.</li>
+<li>Widget'lar (istersen her profile bir tane), profili açıp uygulamasını başlatan kısayollar, Hızlı Ayarlar kutucuğu; Key Mapper, Tasker gibi uygulamalar açıp kapatabilir (Ayarlar'dan izin verilir).</li>
 <li>Masaüstü uygulamasıyla (Windows, Linux, macOS) ortak stratejiler, yeni sürüm gerekmeden güncellenir; ayrıca topluluk listesi.</li>
 <li>DNS engeli kontrolü, motoru yeniden başlatan bekçi, günlük ve sorun bildirme.</li>
 <li>Root yok, Google servisleri yok, reklam yok, analitik yok. Türkçe, English, Русский, فارسی, العربية.</li>

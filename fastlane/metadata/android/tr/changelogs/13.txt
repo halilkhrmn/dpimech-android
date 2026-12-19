@@ -1,0 +1,1 @@
+Diğer uygulamalardan kontrol: Key Mapper, Tasker ve benzerleri DPIMech'i açıp kapatabilir veya değiştirebilir, isteğe bağlı profil adıyla (Ayarlar → Diğer uygulamalar açıp kapatabilsin; varsayılan kapalı). Sorun raporları, çok uzun bir log satırı olsa da log'u koruyor.
