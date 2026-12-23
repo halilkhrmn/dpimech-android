@@ -338,3 +338,18 @@ on the phone could call it, so it does nothing unless the user turns on **Allow 
 it on and off** in Settings (off by default). Without the VPN permission the main screen opens and
 asks, as for shortcuts. The decision itself is `core/Automation.decide` (unit-tested).
 
+## 41. The real network is watched on its own, not as the app's default network (2026-12-23)
+
+A mailed report (0.10.0) showed "another app's VPN is on" right after every start. Android shows a
+VPN app its **own** VPN as its default network, although the app is outside it
+(`NetworkCapabilities.satisfiedByUids`: the owner always matches). `NetworkIdentity` followed the
+default network and skipped VPNs, so while the bypass was on every change between Wi-Fi and mobile
+data was missed: no switch to that network's strategy, system DNS asked over the old network, IPv6
+routed as on the old one. Now one callback follows the best network that is not a VPN
+(`registerBestMatchingNetworkCallback`; before Android 12 all of them, `core/NetworkChoice` picks),
+and the default callback only tells other apps' VPNs (`ownerUid`). Under another app's VPN no
+network is published and nothing is asked past it from ipwho.is.
+
+A network has several keys (`AS…` and, on mobile data, `mobile:<MCC+MNC>`): a strategy known under
+either is used, so one SIM is not tested twice. An automatic test stops when the phone moves to
+another network, and that one is looked at instead.

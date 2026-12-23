@@ -26,7 +26,7 @@ internal class SystemDns(context: Context) : DnsUpstream {
 
     override fun resolve(query: ByteArray): ByteArray? {
         if (!DnsMessage.isQuery(query)) return null
-        // The real network, never the VPN: NetworkIdentity skips VPN networks.
+        // The real network, never the VPN: NetworkIdentity follows it on its own.
         val network = NetworkIdentity.network() ?: return null
         val answer = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) rawQuery(network, query) else udpQuery(network, query)

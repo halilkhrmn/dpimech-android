@@ -67,13 +67,23 @@
 
 ## Work log
 
-### 2026-12-19 — 0.10.0 prepared
+### 2026-12-23 — Network changes while the bypass is on
+
+- Done: from a mailed report (0.10.0, Samsung A14, France): DPIMech took its own VPN for another
+  app's and missed Wi-Fi ↔ mobile data changes while on (DECISIONS #41). Also: the provider lookup is
+  tried again after a failure, one SIM is no longer tested twice, turning off is logged, and the next
+  start says when Android ended the app while the bypass was on, with Android's reason (11+).
+- Verified: `NetworkIdentityTest` (Android's callbacks played by hand), `NetworkInfoTest`; core + app
+  tests, app and engine lint. Not yet tried on a phone.
+- Open/next: try Wi-Fi ↔ mobile data on a phone with the CI debug APK, then 0.10.1.
+
+### 2026-12-19 — 0.10.0 released
 
 - Done: versionCode 13 / 0.10.0; changelog 13 and a store description note (control from other
   apps) in five languages; About store image re-rendered.
 - Verified: core + app tests; #55 reporter confirmed START / STOP / TOGGLE with Key Mapper on the
   debug build.
-- Open/next: merge, tag v0.10.0, check the release workflow.
+- Released: tag v0.10.0.
 
 ### 2026-12-17 — Control from other apps (#55); full log in issue reports (#56)
 

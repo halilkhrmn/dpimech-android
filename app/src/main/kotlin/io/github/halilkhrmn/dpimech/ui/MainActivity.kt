@@ -286,7 +286,7 @@ class MainActivity : AppCompatActivity() {
                 quick = quick,
                 onQuickCheck = { input ->
                     val p = saved.selected
-                    val strategy = p?.strategyFor(network?.networkKey) ?: strategies.firstOrNull()?.entry
+                    val strategy = p?.strategyFor(network?.networkKeys.orEmpty()) ?: strategies.firstOrNull()?.entry
                     if (strategy != null) app.lab.quickCheck(input, strategy)
                 },
             )
@@ -453,6 +453,12 @@ class MainActivity : AppCompatActivity() {
     private fun simCountry(): String? = runCatching {
         getSystemService(android.telephony.TelephonyManager::class.java)?.simCountryIso?.uppercase()?.ifEmpty { null }
     }.getOrNull()
+
+    override fun onStart() {
+        super.onStart()
+        // A process started in the background may not have had network access for it.
+        NetworkIdentity.lookupIfMissing()
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

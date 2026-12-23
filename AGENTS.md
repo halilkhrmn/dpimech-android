@@ -79,7 +79,8 @@ core/     pure Kotlin, no Android: everything that can be unit-tested
   Socks5, SiteCheck SOCKS5 client for ciadpi; "does the site open" HTTPS check
   Watchdog          when to restart ciadpi (exit / failed health probes / give up)
   IspLookup, DnsCheck  provider detection (per-network memory key), DNS blocking check
-  NetworkInfo       transport, mobile operator (MCC+MNC) and provider → per-network key
+  NetworkInfo       transport, mobile operator (MCC+MNC) and provider → per-network keys
+  NetworkChoice     which real network is in use (Android 11 and older)
   CountryPreset     sites commonly blocked per country (whole-phone profile)
   AppSettings       language, DNS server, DoH, QUIC switch, automatic strategy, provider lookup,
                     wizard flag
@@ -96,7 +97,7 @@ core/     pure Kotlin, no Android: everything that can be unit-tested
 engine/   Android library: BypassVpnService (+ watchdog, network changes, stats), PacketFilter
           (TUN ↔ hev with DoH / QUIC switch), EngineStats, LiveProgress (Live Update
           notifications), StartMemory (last start, for always-on VPN), Ciadpi (process),
-          TProxy (hev JNI), EngineState, NetworkIdentity (app-wide network watcher),
+          TProxy (hev JNI), EngineState, NetworkIdentity (app-wide watcher of the real network, never the own VPN),
           SystemDns (the network's own DNS), EngineLog + CrashRecorder (log file, crash trace for
           the next report), VpnPermission (logged prepare(): it stops other VPN apps),
           AdblockStore (downloaded block lists, compiled), AdblockLog (count, recent blocks),

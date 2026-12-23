@@ -87,6 +87,12 @@ data class Profile(
     /** The strategy remembered for this provider, or the profile's default one. */
     fun strategyFor(networkKey: String?): StrategyEntry = networkKey?.let(perNetwork::get) ?: strategy
 
+    /** The key of [NetworkInfo.networkKeys] this profile has a strategy for, if any. */
+    fun rememberedKey(networkKeys: List<String>): String? = networkKeys.firstOrNull { it in perNetwork }
+
+    /** The strategy remembered for a network under any of its keys, or the profile's default one. */
+    fun strategyFor(networkKeys: List<String>): StrategyEntry = strategyFor(rememberedKey(networkKeys))
+
     /** Uses [entry] from now on, and remembers it for the provider it was tested on. */
     fun withStrategy(entry: StrategyEntry, networkKey: String?): Profile = copy(
         strategy = entry,
