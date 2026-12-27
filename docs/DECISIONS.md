@@ -353,3 +353,18 @@ network is published and nothing is asked past it from ipwho.is.
 A network has several keys (`AS…` and, on mobile data, `mobile:<MCC+MNC>`): a strategy known under
 either is used, so one SIM is not tested twice. An automatic test stops when the phone moves to
 another network, and that one is looked at instead.
+
+## 42. Tests look sites up with the DNS server from Settings (2026-12-27)
+
+The Strategy Lab, the site check, the automatic strategy and the ping gave ciadpi a site's **name**,
+so ciadpi asked the phone's own DNS. The bypassed apps do not: DPIMech answers them from the server
+in Settings. Where a provider forges DNS answers, a test then connected to the wrong address and
+every strategy looked broken, also those that work for the apps (found while answering issue #60).
+Now `core/SiteResolver` asks the chosen server the way the VPN does (DoH, DoT or plain) before the
+test and ciadpi gets the address (at most two are tried). The domain filter still works, it reads
+the name from the TLS hello. Without an answer the name is used as before. Profiles in proxy mode
+and "System DNS" keep the phone's DNS, and so does the check without bypass, which shows what the
+network does by itself.
+
+Issue #60 also asked for the techniques of other projects. Not added: raw packets (need root),
+built-in IP address lists (need constant upkeep) and a local certificate (a security risk).

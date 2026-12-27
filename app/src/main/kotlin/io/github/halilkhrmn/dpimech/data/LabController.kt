@@ -1,10 +1,12 @@
 package io.github.halilkhrmn.dpimech.data
 
 import android.content.Context
+import io.github.halilkhrmn.dpimech.core.Connector
 import io.github.halilkhrmn.dpimech.core.DnsCheck
 import io.github.halilkhrmn.dpimech.core.LabHistory
 import io.github.halilkhrmn.dpimech.core.LabRun
 import io.github.halilkhrmn.dpimech.core.SiteBest
+import io.github.halilkhrmn.dpimech.core.SiteResolver
 import io.github.halilkhrmn.dpimech.core.DomainPack
 import io.github.halilkhrmn.dpimech.DpimechApp
 import io.github.halilkhrmn.dpimech.core.AppSettings
@@ -82,21 +84,42 @@ class LabController(private val context: Context) {
     val quick: StateFlow<QuickState> = quickState.asStateFlow()
 
     /** Checks one site with [strategy] (the selected profile's strategy for this network). */
-    fun quickCheck(input: String, strategy: io.github.halilkhrmn.dpimech.core.StrategyEntry) {
+    fun quickCheck(input: String, strategy: io.github.halilkhrmn.dpimech.core.StrategyEntry, profileId: String? = null) {
         if (quickState.value.running) return
         val lists = File(context.filesDir, "lists")
-        val check = io.github.halilkhrmn.dpimech.core.QuickCheck(AndroidEngineLauncher(context), lists)
+        val resolver = siteResolver(profileId)
+        val check = io.github.halilkhrmn.dpimech.core.QuickCheck(
+            AndroidEngineLauncher(context), lists, viaProxy = { Connector.socks(it, resolver) },
+        )
         val host = check.hostOf(input) ?: run {
             quickState.value = QuickState(badInput = true)
             return
         }
         quickState.value = QuickState(running = true)
         thread(name = "quick-check", isDaemon = true) {
-            val r = runCatching { check.run(host, strategy) }.getOrElse {
+            val r = runCatching {
+                resolver?.prepare(listOf(host))
+                check.run(host, strategy)
+            }.getOrElse {
                 io.github.halilkhrmn.dpimech.core.QuickCheck.Result(host, strategy.name, null, null, it.message ?: it.toString())
             }
+            runCatching { resolver?.close() }
             EngineLog.add("quick check $host: direct ${r.directMs ?: "-"} ms, bypass (${r.strategy}) ${r.bypassMs ?: "-"} ms${r.error?.let { " ($it)" } ?: ""}")
             quickState.value = QuickState(result = r)
+        }
+    }
+
+    /**
+     * Sites are looked up like the bypassed apps do, with the DNS server from Settings (issue #60);
+     * null (the phone's DNS) for a profile in proxy mode, whose apps get no DNS from DPIMech. The
+     * check without bypass always uses the phone's DNS: it shows what the network does by itself.
+     */
+    private fun siteResolver(profileId: String?): SiteResolver? {
+        val app = context.applicationContext as DpimechApp
+        if (app.profiles.saved.value.profiles.find { it.id == profileId }?.proxy == true) return null
+        val s = app.settings.settings.value
+        return SiteResolver.of(s.dns, s.encryptedDns) {
+            EngineLog.add("lab: no address from the chosen DNS server, the phone's DNS is asked")
         }
     }
 
@@ -131,8 +154,10 @@ class LabController(private val context: Context) {
         io.github.halilkhrmn.dpimech.lab.LabService.start(context)
         thread(name = "lab", isDaemon = true) {
             val lists = File(context.filesDir, "lists").apply { mkdirs() }
-            val runner = LabRunner(AndroidEngineLauncher(context), lists)
+            val resolver = siteResolver(profileId)
+            val runner = LabRunner(AndroidEngineLauncher(context), lists, viaProxy = { Connector.socks(it, resolver) })
             try {
+                resolver?.prepare(probes)
                 val dns = checkDns(probes)
                 state.update { it.copy(dns = dns) }
                 if (perSite) {
@@ -165,6 +190,8 @@ class LabController(private val context: Context) {
             } catch (e: Exception) {
                 EngineLog.add("lab failed: $e")
                 state.update { it.copy(running = false, error = e.message ?: e.toString()) }
+            } finally {
+                runCatching { resolver?.close() }
             }
         }
     }

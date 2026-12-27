@@ -54,6 +54,41 @@ class LabIntegrationTest {
         }
     }
 
+    /**
+     * The phone's DNS does not know the site (a forged answer fails the same way); with the
+     * address from the DNS server in Settings the Lab still finds the strategy, and the domain
+     * filter works although ciadpi is given an address (issue #60).
+     */
+    @Test
+    fun labUsesTheAddressesOfTheChosenDns() {
+        assumeTrue(ciadpi != null, "set CIADPI to run")
+        FakeDpiServer(setOf("blocked.test")).use { server ->
+            fun best(resolver: SiteResolver?): LabResult? {
+                val std = LabResult.STANDARD_SET
+                val results = LabRunner(
+                    launcher = launcher,
+                    listsDir = Files.createTempDirectory("lab").toFile(),
+                    opens = SiteCheck(FakeDpiServer.trustAll, timeoutMs = 3000)::opens,
+                    viaProxy = { Connector.socks(it, resolver) },
+                    direct = Connector { _, p, t -> Connector.DIRECT.open("127.0.0.1", p, t) },
+                ).run(
+                    LabRequest(
+                        listOf(LabStrategy("Nothing", "-c 512", std), LabStrategy("TLS record split", "-r 1+s", std)),
+                        probes = listOf("blocked.test"),
+                        port = server.port,
+                    ),
+                    listener = { _, _, _ -> },
+                )
+                return LabResult.best(results.filter { it.strategy != null })?.takeIf { it.ok > 0 }
+            }
+            assertEquals(null, best(null))
+            // Nothing listens on the first address: the second one is tried.
+            val best = best(SiteResolver({ setOf("127.0.0.2", "127.0.0.1") }))
+            assertEquals("TLS record split", best?.strategy?.name)
+            assertTrue(best!!.confirmed, best.toString())
+        }
+    }
+
     @Test
     fun labFindsTheStrategyThatWorks() {
         assumeTrue(ciadpi != null, "set CIADPI to run")

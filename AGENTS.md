@@ -76,6 +76,7 @@ core/     pure Kotlin, no Android: everything that can be unit-tested
   LabHistory        the last Lab runs per profile (files/lab-history.json)
   OwnSite           the user's own sites (files/own-sites.json), joined to DomainPack.ALL
   DotClient         DNS over TLS to the user's own server
+  SiteResolver      looks tested sites up with the DNS server from Settings, like the bypassed apps
   Socks5, SiteCheck SOCKS5 client for ciadpi; "does the site open" HTTPS check
   Watchdog          when to restart ciadpi (exit / failed health probes / give up)
   IspLookup, DnsCheck  provider detection (per-network memory key), DNS blocking check

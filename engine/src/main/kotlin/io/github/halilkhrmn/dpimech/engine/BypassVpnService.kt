@@ -484,6 +484,7 @@ class BypassVpnService : VpnService() {
         autoRun = thread(name = "auto-strategy", isDaemon = true) {
             val resolver = siteResolver(p)
             val results = runCatching {
+                resolver?.prepare(probes)
                 LabRunner(AndroidEngineLauncher(this), File(filesDir, "lists"), viaProxy = { Connector.socks(it, resolver) })
                     .run(LabRequest(strategies, probes, repeats = 1), { done, total, _ ->
                         autoProgress = done to total
@@ -651,6 +652,7 @@ class BypassVpnService : VpnService() {
             val resolver = siteResolver(p)
             try {
                 val check = SiteCheck()
+                resolver?.prepare(hosts.distinct().take(Ping.MAX_HOSTS))
                 val r = Ping.run(hosts, { check.measure(Connector.socks(port, resolver), it) })
                 if (!stopping && profile?.id == p.id) {
                     EngineLog.add("ping: ${r.averageMs?.let { "$it ms" } ?: "-"}, ${r.ok}/${r.total} sites open")
@@ -668,7 +670,9 @@ class BypassVpnService : VpnService() {
      * Tests and pings look sites up like the apps in the VPN do. In proxy mode the apps' names are
      * looked up by ciadpi with the phone's DNS, so the tests do the same.
      */
-    private fun siteResolver(p: Profile): SiteResolver? = if (p.proxy) null else SiteResolver.of(dns, encryptDns)
+    private fun siteResolver(p: Profile): SiteResolver? = if (p.proxy) null else SiteResolver.of(dns, encryptDns) {
+        EngineLog.add("test: no address from the chosen DNS server, the phone's DNS is asked")
+    }
 
     /**
      * DNS for the filter: DNS over HTTPS to the chosen server, and the network's own DNS when that

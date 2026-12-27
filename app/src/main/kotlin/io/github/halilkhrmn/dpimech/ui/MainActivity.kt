@@ -287,7 +287,7 @@ class MainActivity : AppCompatActivity() {
                 onQuickCheck = { input ->
                     val p = saved.selected
                     val strategy = p?.strategyFor(network?.networkKeys.orEmpty()) ?: strategies.firstOrNull()?.entry
-                    if (strategy != null) app.lab.quickCheck(input, strategy)
+                    if (strategy != null) app.lab.quickCheck(input, strategy, p?.id)
                 },
             )
             Tab.SETTINGS -> SettingsScreen(

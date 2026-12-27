@@ -3,6 +3,7 @@ package io.github.halilkhrmn.dpimech.core
 import java.net.InetSocketAddress
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 
 /**
  * Looks the tested sites up as the bypassed apps do, with the DNS server from Settings (issue #60).
@@ -22,7 +23,8 @@ class SiteResolver(
 
     /**
      * What to connect to for [host]: its addresses, or the name itself when the server does not
-     * answer; the phone's DNS is then asked, which is the apps' fallback too.
+     * answer (or has no IPv4 address); the phone's DNS is then asked, as for the apps with
+     * encrypted DNS.
      */
     fun targets(host: String): List<String> {
         if (AppSettings.isValidDns(host)) return listOf(host)
@@ -33,6 +35,11 @@ class SiteResolver(
         }!!.addresses
         if (found.isEmpty() && told.compareAndSet(false, true)) onFallback()
         return found.ifEmpty { listOf(host) }
+    }
+
+    /** Looks [hosts] up at the same time, before a test, so its times do not include DNS. */
+    fun prepare(hosts: List<String>) {
+        hosts.distinct().map { h -> thread(name = "dns-$h", isDaemon = true) { targets(h) } }.forEach { it.join() }
     }
 
     override fun close() = onClose()
@@ -53,7 +60,11 @@ class SiteResolver(
             }
             AppSettings.isCustomDoh(dns) || (encrypted && !AppSettings.isCustomPlain(dns)) ->
                 SiteResolver(over(DohClient(DohClient.urlFor(dns))), onFallback = onFallback)
-            else -> SiteResolver({ DnsCheck.queryUdp(InetSocketAddress(dns, 53), it) }, onFallback = onFallback)
+            else -> SiteResolver({ name ->
+                // Plain UDP: a lost packet is asked again once.
+                val server = InetSocketAddress(dns, 53)
+                DnsCheck.queryUdp(server, name) ?: DnsCheck.queryUdp(server, name)
+            }, onFallback = onFallback)
         }
 
         fun over(upstream: DnsUpstream): (String) -> Set<String>? = { name ->
