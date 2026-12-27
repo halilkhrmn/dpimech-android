@@ -1,0 +1,1 @@
+Wi-Fi ile mobil veri arasındaki geçişler bypass açıkken de fark ediliyor; her ağ kendi stratejisini kullanıyor. Strateji testleri, site kontrolü ve ping artık uygulamaların gibi Ayarlar'daki DNS sunucusunu kullanıyor: sahte DNS cevabı veren ağlarda çalışan stratejiler bozuk görünmüyor.

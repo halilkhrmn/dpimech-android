@@ -67,6 +67,15 @@
 
 ## Work log
 
+### 2026-12-27 — Tests use the DNS server from Settings; 0.10.1 prepared
+
+- Done: the Lab, the site check, the automatic strategy and the ping look sites up like the bypassed
+  apps do (`SiteResolver`, DECISIONS #42); versionCode 14 / 0.10.1, changelog 14, store image 5.
+- Verified: core tests with the real ciadpi (a site the phone's DNS does not know is found through the
+  resolver, the domain filter still applies), app tests, lint.
+- Open/next: try both 0.10.1 changes on a phone (Wi-Fi ↔ mobile data, a Strategy Lab run) with the CI
+  debug APK, then PR, merge and tag v0.10.1. Issue #60 waits for the reporter's answer.
+
 ### 2026-12-23 — Network changes while the bypass is on
 
 - Done: from a mailed report (0.10.0, Samsung A14, France): DPIMech took its own VPN for another
