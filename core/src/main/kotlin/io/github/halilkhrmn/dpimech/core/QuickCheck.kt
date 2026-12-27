@@ -11,7 +11,7 @@ class QuickCheck(
     private val launcher: EngineLauncher,
     private val listsDir: File,
     private val measure: (Connector, String) -> Long? = { c, h -> SiteCheck().measure(c, h) },
-    private val viaProxy: (Int) -> Connector = Connector::socks,
+    private val viaProxy: (Int) -> Connector = { Connector.socks(it) },
 ) {
     enum class Verdict {
         /** Opens without the bypass: nothing to do. */

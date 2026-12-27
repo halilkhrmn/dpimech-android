@@ -25,6 +25,7 @@ import io.github.halilkhrmn.dpimech.core.IpPacket
 import io.github.halilkhrmn.dpimech.core.DohClient
 import io.github.halilkhrmn.dpimech.core.Ping
 import io.github.halilkhrmn.dpimech.core.SiteCheck
+import io.github.halilkhrmn.dpimech.core.SiteResolver
 import io.github.halilkhrmn.dpimech.core.TrafficStats
 import io.github.halilkhrmn.dpimech.core.TunnelFilter
 import io.github.halilkhrmn.dpimech.core.IspLookup
@@ -481,14 +482,16 @@ class BypassVpnService : VpnService() {
         setAutoTesting(true)
         EngineLog.add("automatic strategy: testing ${strategies.size} strategies for $networkKey")
         autoRun = thread(name = "auto-strategy", isDaemon = true) {
+            val resolver = siteResolver(p)
             val results = runCatching {
-                LabRunner(AndroidEngineLauncher(this), File(filesDir, "lists"))
+                LabRunner(AndroidEngineLauncher(this), File(filesDir, "lists"), viaProxy = { Connector.socks(it, resolver) })
                     .run(LabRequest(strategies, probes, repeats = 1), { done, total, _ ->
                         autoProgress = done to total
                         profile?.let { runCatching { goForeground(it, EngineStats.flow.value) } }
                     // Another profile (or none) took over: this test is for p only (issue #48).
                     }, cancelled = { stopping || profile?.id != p.id || !stillHere() })
             }.onFailure { EngineLog.add("automatic strategy failed: $it") }.getOrNull()
+            runCatching { resolver?.close() }
             autoProgress = null
             onWorker("automatic strategy result") {
                 autoRun = null
@@ -645,19 +648,27 @@ class BypassVpnService : VpnService() {
         if (hosts.isEmpty() || port == 0 || !pingBusy.compareAndSet(false, true)) return
         EngineStats.update { it.copy(pinging = true) }
         thread(name = "ping", isDaemon = true) {
+            val resolver = siteResolver(p)
             try {
                 val check = SiteCheck()
-                val r = Ping.run(hosts, { check.measure(Connector.socks(port), it) })
+                val r = Ping.run(hosts, { check.measure(Connector.socks(port, resolver), it) })
                 if (!stopping && profile?.id == p.id) {
                     EngineLog.add("ping: ${r.averageMs?.let { "$it ms" } ?: "-"}, ${r.ok}/${r.total} sites open")
                     EngineStats.update { it.copy(ping = r, pinging = false) }
                 }
             } finally {
+                runCatching { resolver?.close() }
                 pingBusy.set(false)
                 if (stopping) EngineStats.update { it.copy(pinging = false) }
             }
         }
     }
+
+    /**
+     * Tests and pings look sites up like the apps in the VPN do. In proxy mode the apps' names are
+     * looked up by ciadpi with the phone's DNS, so the tests do the same.
+     */
+    private fun siteResolver(p: Profile): SiteResolver? = if (p.proxy) null else SiteResolver.of(dns, encryptDns)
 
     /**
      * DNS for the filter: DNS over HTTPS to the chosen server, and the network's own DNS when that

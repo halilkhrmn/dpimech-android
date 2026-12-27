@@ -19,7 +19,17 @@ fun interface Connector {
             }
         }
 
-        fun socks(proxyPort: Int) = Connector { host, port, timeout -> Socks5.connect(proxyPort, host, port, timeout) }
+        /** Through ciadpi; without a [resolver] ciadpi looks the name up with the phone's DNS. */
+        fun socks(proxyPort: Int, resolver: SiteResolver? = null) = Connector { host, port, timeout ->
+            val targets = resolver?.targets(host) ?: listOf(host)
+            targets.dropLast(1).firstNotNullOfOrNull {
+                try {
+                    Socks5.connect(proxyPort, it, port, timeout)
+                } catch (_: IOException) {
+                    null
+                }
+            } ?: Socks5.connect(proxyPort, targets.last(), port, timeout)
+        }
     }
 }
 
