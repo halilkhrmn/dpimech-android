@@ -38,7 +38,7 @@ class DpimechApp : Application() {
     override fun onCreate() {
         super.onCreate()
         // First: the log file and the crash handler, so the next report shows how a crash ended.
-        CrashRecorder.install(filesDir)
+        CrashRecorder.install(this)
         // The block list catalog comes from main; a debug build made by CI reads its own branch's.
         // Before the profiles: they may use the user's own sites (#52).
         io.github.halilkhrmn.dpimech.data.OwnSites.init(filesDir)

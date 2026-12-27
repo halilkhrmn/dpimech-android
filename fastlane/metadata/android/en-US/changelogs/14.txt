@@ -1,0 +1,1 @@
+Changes between Wi-Fi and mobile data are noticed while the bypass is on, so each network gets its own strategy. Strategy tests, the site check and the ping use the DNS server from Settings, like your apps do: on networks that forge DNS answers, working strategies no longer look broken.

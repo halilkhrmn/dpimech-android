@@ -309,7 +309,7 @@ private fun Uptime(since: Long) {
 @Composable
 private fun ActiveProfile(p: Profile, engine: EngineState, network: NetworkInfo?, autoStrategy: Boolean, onEdit: () -> Unit) {
     val strategy = (engine as? EngineState.Running)?.strategyName?.ifEmpty { null }
-    val remembered = network?.networkKey?.let { p.perNetwork[it] }
+    val remembered = network?.let { p.rememberedKey(it.networkKeys) }?.let { p.perNetwork[it] }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f)) {
             Text(p.name, style = MaterialTheme.typography.titleMedium)

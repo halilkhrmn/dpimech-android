@@ -26,6 +26,13 @@ data class NetworkInfo(
     val networkKey: String?
         get() = isp?.networkKey ?: mccMnc?.takeIf { transport == Transport.CELLULAR }?.let { "mobile:$it" }
 
+    /**
+     * Every key this network may be remembered under, the most exact first: the mobile operator's
+     * code stays valid after the lookup, so one SIM is not tested twice (as `mobile:…` and `AS…`).
+     */
+    val networkKeys: List<String>
+        get() = listOfNotNull(networkKey, copy(isp = null).networkKey.takeIf { isp != null })
+
     /** Country code (ISO), from the lookup or the mobile network. */
     val country: String?
         get() = isp?.country?.ifEmpty { null } ?: mccMnc?.take(3)?.let(MCC_COUNTRY::get)

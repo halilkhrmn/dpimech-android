@@ -23,7 +23,7 @@ object Socks5 {
 
     /**
      * CONNECT through the proxy to [host]:[port]. A host name is sent as a name (like
-     * `socks5h`), so ciadpi resolves it, the way a bypassed app's traffic would go.
+     * `socks5h`), so ciadpi resolves it with the phone's DNS ([SiteResolver] avoids that).
      */
     fun connect(proxyPort: Int, host: String, port: Int, timeoutMs: Int): Socket {
         val s = Socket()

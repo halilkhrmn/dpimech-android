@@ -33,7 +33,7 @@ class LabRunner(
     private val opens: (Connector, String, Int) -> Boolean = SiteCheck()::opens,
     private val parallel: Int = 4,
     /** How requests reach the sites through an engine on a port; tests point it at local servers. */
-    private val viaProxy: (Int) -> Connector = Connector::socks,
+    private val viaProxy: (Int) -> Connector = { Connector.socks(it) },
     private val direct: Connector = Connector.DIRECT,
 ) {
     fun interface Listener {

@@ -25,6 +25,7 @@ import io.github.halilkhrmn.dpimech.core.IpPacket
 import io.github.halilkhrmn.dpimech.core.DohClient
 import io.github.halilkhrmn.dpimech.core.Ping
 import io.github.halilkhrmn.dpimech.core.SiteCheck
+import io.github.halilkhrmn.dpimech.core.SiteResolver
 import io.github.halilkhrmn.dpimech.core.TrafficStats
 import io.github.halilkhrmn.dpimech.core.TunnelFilter
 import io.github.halilkhrmn.dpimech.core.IspLookup
@@ -52,6 +53,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -113,7 +115,10 @@ class BypassVpnService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_STOP -> onWorker("stop") { stopEngine(EngineState.Stopped) }
+            ACTION_STOP -> {
+                if (engine != null) EngineLog.add("turned off")
+                onWorker("stop") { stopEngine(EngineState.Stopped) }
+            }
             ACTION_PING -> if (engine != null) pingNow()
             // Android's always-on VPN (or a restart by the system) starts the service without
             // our extras: turn on the last profile with the last settings.
@@ -203,7 +208,9 @@ class BypassVpnService : VpnService() {
                 File(lists, "profile-${p.id.filter { it.isLetterOrDigit() }}.txt").apply { writeText(Hostlist.body(domains)) }
             }
             val port = if (p.proxy) checkProxyPort(p.proxyPort) else Ciadpi.freePort()
-            val entry = p.strategyFor(NetworkIdentity.flow.value?.networkKey)
+            // A VPN of another app ends when this one starts; in proxy mode it stays.
+            val network = if (p.proxy) NetworkIdentity.flow.value else NetworkIdentity.realNetwork()
+            val entry = p.strategyFor(network?.networkKeys.orEmpty())
             val args = buildArgs(p, entry, port, hostlist).getOrThrow()
             engine = Ciadpi.start(this, args, port, p.name)
             engineArgs = args
@@ -225,6 +232,7 @@ class BypassVpnService : VpnService() {
             startStats(p)
             EngineState.set(EngineState.Running(p.id, p.name, entry.name, proxyPort = port.takeIf { p.proxy }))
             EngineLog.add("started profile ${p.name} on port $port")
+            CrashRecorder.running(true)
         } catch (e: Throwable) {
             // Throwable, not Exception: an Error here (a missing class on an old Android) used to
             // kill the whole app instead of showing why the start failed.
@@ -274,7 +282,7 @@ class BypassVpnService : VpnService() {
      */
     private fun openTunnel(port: Int) {
         val apps = vpnApps ?: error("no app list")
-        val ipv6 = NetworkIdentity.flow.value?.hasIpv6 ?: true
+        val ipv6 = NetworkIdentity.realNetwork()?.hasIpv6 ?: true
         val config = TunnelConfig(socksPort = port, dns = dns, useIpv6 = ipv6)
         val systemDns = dns == AppSettings.SYSTEM_DNS
         val rulesForAds = blocker
@@ -398,38 +406,41 @@ class BypassVpnService : VpnService() {
     /**
      * Per-network memory: when the phone moves to another provider (Wi-Fi ↔ mobile data, another
      * Wi-Fi), look the provider up and switch to the strategy that worked there, if one is known.
-     * DPIMech's default network is the real one, since DPIMech itself is outside the VPN.
      */
     private fun watchNetwork() {
         // NetworkIdentity follows the real network for the whole app; act on each new provider.
         NetworkIdentity.start(this)
+        NetworkIdentity.lookupIfMissing()
         networkJob?.cancel()
         networkJob = scope.launch {
             NetworkIdentity.flow
-                .map { it?.networkKey to it?.known }
+                .map { it?.networkKeys.orEmpty() to it?.known }
                 .distinctUntilChanged()
-                .collect { (key, known) ->
-                    if (key != null) {
+                .collect { (keys, known) ->
+                    if (keys.isNotEmpty()) {
                         onWorker("network change") {
-                            switchStrategyFor(key)
-                            maybeAutoStrategy(key, known)
+                            switchStrategyFor(keys)
+                            maybeAutoStrategy(keys, known)
                         }
                     }
                 }
         }
         ipv6Job?.cancel()
         ipv6Job = scope.launch {
-            NetworkIdentity.flow.map { it?.hasIpv6 }.distinctUntilChanged().collect { v6 ->
+            NetworkIdentity.flow.map { it?.hasIpv6 }.distinctUntilChanged().collectLatest { v6 ->
+                // A new network gets its IPv6 address a moment later: do not rebuild the tunnel twice.
+                delay(IPV6_SETTLE_MS)
                 if (v6 != null) onWorker("IPv6 change") { reopenTunnelFor(v6) }
             }
         }
     }
 
     /** Must run on [worker]. */
-    private fun switchStrategyFor(networkKey: String) {
+    private fun switchStrategyFor(networkKeys: List<String>) {
         val p = profile ?: return
         val old = engine ?: return
-        val entry = p.strategyFor(networkKey)
+        val networkKey = p.rememberedKey(networkKeys) ?: networkKeys.first()
+        val entry = p.strategyFor(networkKeys)
         if (stopping || entry == strategy) return
         val args = buildArgs(p, entry, enginePort, hostlist).getOrElse {
             EngineLog.add("remembered strategy for $networkKey is invalid: ${it.message}")
@@ -451,35 +462,55 @@ class BypassVpnService : VpnService() {
      * against the profile's sites in the background (the bypass stays on meanwhile) and switch
      * to the best confirmed one. Must run on [worker].
      */
-    private fun maybeAutoStrategy(networkKey: String, isp: io.github.halilkhrmn.dpimech.core.Isp?) {
+    private fun maybeAutoStrategy(networkKeys: List<String>, isp: io.github.halilkhrmn.dpimech.core.Isp?) {
         val p = profile ?: return
         if (!p.bypass) return
-        if (!autoStrategy || stopping || networkKey in p.perNetwork || !autoTested.add(networkKey)) return
+        if (!autoStrategy || stopping || p.rememberedKey(networkKeys) != null) return
         val probes = p.probes.take(6)
-        if (probes.isEmpty() || autoRun?.isAlive == true) return
+        // One test at a time; when it ends, the network of that moment is looked at again.
+        if (probes.isEmpty() || autoRun != null || networkKeys.any { it in autoTested }) return
+        autoTested += networkKeys
+        val networkKey = networkKeys.first()
+        // The phone moved to another network: the rest of the test would say nothing about this one.
+        var moved = false
+        val stillHere = {
+            if (NetworkIdentity.flow.value?.networkKeys.orEmpty().none { it in networkKeys }) moved = true
+            !moved
+        }
         val standard = StrategyFile.load(File(filesDir, "strategies.json")).byeDpi
         val strategies = IspLookup.markRecommended(standard.map { LabStrategy(it.name, it.args, LabResult.STANDARD_SET) }, isp)
         setAutoTesting(true)
         EngineLog.add("automatic strategy: testing ${strategies.size} strategies for $networkKey")
         autoRun = thread(name = "auto-strategy", isDaemon = true) {
+            val resolver = siteResolver(p)
             val results = runCatching {
-                LabRunner(AndroidEngineLauncher(this), File(filesDir, "lists"))
+                resolver?.prepare(probes)
+                LabRunner(AndroidEngineLauncher(this), File(filesDir, "lists"), viaProxy = { Connector.socks(it, resolver) })
                     .run(LabRequest(strategies, probes, repeats = 1), { done, total, _ ->
                         autoProgress = done to total
                         profile?.let { runCatching { goForeground(it, EngineStats.flow.value) } }
                     // Another profile (or none) took over: this test is for p only (issue #48).
-                    }, cancelled = { stopping || profile?.id != p.id })
+                    }, cancelled = { stopping || profile?.id != p.id || !stillHere() })
             }.onFailure { EngineLog.add("automatic strategy failed: $it") }.getOrNull()
+            runCatching { resolver?.close() }
             autoProgress = null
             onWorker("automatic strategy result") {
+                autoRun = null
                 if (profile?.id != p.id) {
                     // Its strategy would otherwise be saved into the profile that runs now.
                     EngineLog.add("automatic strategy: \"${p.name}\" is no longer running, result dropped")
-                    autoTested.remove(networkKey)
+                    autoTested -= networkKeys.toSet()
+                    checkNetworkAgain()
                     return@onWorker
                 }
                 setAutoTesting(false)
                 profile?.let { runCatching { goForeground(it, EngineStats.flow.value) } }
+                if (!stillHere()) {
+                    EngineLog.add("automatic strategy: the network changed, result dropped")
+                    autoTested -= networkKeys.toSet()
+                    checkNetworkAgain()
+                    return@onWorker
+                }
                 val best = results?.let(LabResult::best)?.takeIf { it.confirmed } ?: run {
                     EngineLog.add("automatic strategy: nothing reliable found for $networkKey")
                     return@onWorker
@@ -487,12 +518,22 @@ class BypassVpnService : VpnService() {
                 val s = best.strategy!!
                 val entry = StrategyEntry(s.name, s.args)
                 EngineLog.add("automatic strategy: \"${s.name}\" works on $networkKey (${best.ok}/${best.total})")
-                profile = profile?.withStrategy(entry, networkKey)
-                EngineEvents.emit(StrategyLearned(p.id, networkKey, entry))
+                // The provider's AS number may have arrived during the test: remember both.
+                val keys = NetworkIdentity.flow.value?.networkKeys?.takeIf { it.isNotEmpty() } ?: networkKeys
+                keys.forEach { key ->
+                    profile = profile?.withStrategy(entry, key)
+                    EngineEvents.emit(StrategyLearned(p.id, key, entry))
+                }
                 if (notifyStrategy && entry != strategy) event(getString(R.string.event_strategy, s.name))
-                switchStrategyFor(networkKey)
+                switchStrategyFor(keys)
             }
         }
+    }
+
+    /** After a dropped automatic test: the present network may need its own. Must run on [worker]. */
+    private fun checkNetworkAgain() {
+        val now = NetworkIdentity.flow.value ?: return
+        if (now.networkKeys.isNotEmpty()) maybeAutoStrategy(now.networkKeys, now.known)
     }
 
     private fun setAutoTesting(on: Boolean) {
@@ -516,6 +557,7 @@ class BypassVpnService : VpnService() {
     /** Must run on [worker]. A null [final] keeps the current state (used before a restart). */
     private fun stopEngine(final: EngineState?, stopService: Boolean = true) {
         stopping = true
+        CrashRecorder.running(false)
         watchdog?.interrupt()
         watchdog = null
         networkJob?.cancel()
@@ -607,18 +649,29 @@ class BypassVpnService : VpnService() {
         if (hosts.isEmpty() || port == 0 || !pingBusy.compareAndSet(false, true)) return
         EngineStats.update { it.copy(pinging = true) }
         thread(name = "ping", isDaemon = true) {
+            val resolver = siteResolver(p)
             try {
                 val check = SiteCheck()
-                val r = Ping.run(hosts, { check.measure(Connector.socks(port), it) })
+                resolver?.prepare(hosts.distinct().take(Ping.MAX_HOSTS))
+                val r = Ping.run(hosts, { check.measure(Connector.socks(port, resolver), it) })
                 if (!stopping && profile?.id == p.id) {
                     EngineLog.add("ping: ${r.averageMs?.let { "$it ms" } ?: "-"}, ${r.ok}/${r.total} sites open")
                     EngineStats.update { it.copy(ping = r, pinging = false) }
                 }
             } finally {
+                runCatching { resolver?.close() }
                 pingBusy.set(false)
                 if (stopping) EngineStats.update { it.copy(pinging = false) }
             }
         }
+    }
+
+    /**
+     * Tests and pings look sites up like the apps in the VPN do. In proxy mode the apps' names are
+     * looked up by ciadpi with the phone's DNS, so the tests do the same.
+     */
+    private fun siteResolver(p: Profile): SiteResolver? = if (p.proxy) null else SiteResolver.of(dns, encryptDns) {
+        EngineLog.add("test: no address from the chosen DNS server, the phone's DNS is asked")
     }
 
     /**
@@ -744,6 +797,7 @@ class BypassVpnService : VpnService() {
 
     companion object {
         private const val NOTIFY_EVERY = 5
+        private const val IPV6_SETTLE_MS = 2000L
         private const val PING_FIRST_MS = 3000L
         private const val PING_EVERY_MS = 5 * 60_000L
         const val ACTION_PING = "io.github.halilkhrmn.dpimech.PING"
